@@ -163,3 +163,104 @@ BEGIN
         THROW 50002, 'An employee account cannot be changed to a passenger account.', 1;
 END;
 GO
+
+-- Tables that exist in the Python version and were missing here
+CREATE TABLE EmployeeQualification (
+    QualificationID        INT IDENTITY PRIMARY KEY,
+    EmployeeID             INT NOT NULL REFERENCES Employee(EmployeeID),
+    QualificationName      NVARCHAR(50) NOT NULL,
+    AuthorizedAircraftType NVARCHAR(50) NULL,
+    IssuedDate             DATETIME2 NULL,
+    ExpiryDate             DATETIME2 NULL
+);
+
+CREATE TABLE EmployeeShift (
+    ShiftID      INT IDENTITY PRIMARY KEY,
+    EmployeeID   INT NOT NULL REFERENCES Employee(EmployeeID),
+    ShiftDate    DATE NOT NULL,
+    ShiftType    NVARCHAR(20) NOT NULL,
+    Status       NVARCHAR(20) NOT NULL DEFAULT 'assigned',
+    AssignedTask NVARCHAR(100) NULL
+);
+
+CREATE TABLE MaintenanceWorkOrder (
+    WorkOrderID          INT IDENTITY PRIMARY KEY,
+    AircraftID           INT NOT NULL REFERENCES Aircraft(AircraftID),
+    Description          NVARCHAR(200) NOT NULL,
+    Severity             NVARCHAR(20) NOT NULL,
+    Status               NVARCHAR(20) NOT NULL DEFAULT 'pending',
+    ReportedDate         DATETIME2 NOT NULL,
+    ResolvedDate         DATETIME2 NULL,
+    AssignedTechnicianID INT NULL REFERENCES Employee(EmployeeID),
+    ApprovedByID         INT NULL REFERENCES Employee(EmployeeID),
+    ApprovalDate         DATETIME2 NULL
+);
+
+CREATE TABLE AircraftDefect (
+    DefectID           INT IDENTITY PRIMARY KEY,
+    AircraftID         INT NOT NULL REFERENCES Aircraft(AircraftID),
+    Description        NVARCHAR(200) NOT NULL,
+    Severity           NVARCHAR(20) NOT NULL,
+    Status             NVARCHAR(20) NOT NULL DEFAULT 'reported',
+    ReportedDate       DATETIME2 NOT NULL,
+    ResolvedDate       DATETIME2 NULL,
+    RelatedWorkOrderID INT NULL REFERENCES MaintenanceWorkOrder(WorkOrderID)
+);
+
+-- Simulated refunds, no payment gateway is connected
+CREATE TABLE Refund (
+    RefundID      INT IDENTITY PRIMARY KEY,
+    BookingID     INT NOT NULL REFERENCES Booking(BookingID),
+    PaymentID     INT NOT NULL UNIQUE REFERENCES Payment(PaymentID),
+    Amount        DECIMAL(10,2) NOT NULL,
+    RefundDate    DATETIME2 NOT NULL,
+    Reason        NVARCHAR(200) NOT NULL,
+    TransactionID NVARCHAR(60) NOT NULL UNIQUE,
+    Status        NVARCHAR(20) NOT NULL DEFAULT 'simulated'
+);
+
+CREATE TABLE AuditLog (
+    AuditID       INT IDENTITY PRIMARY KEY,
+    ActorUserID   INT NULL REFERENCES UserAccount(UserID),
+    ActorUsername NVARCHAR(50) NOT NULL DEFAULT 'system',
+    Action        NVARCHAR(100) NOT NULL,
+    EntityType    NVARCHAR(80) NOT NULL,
+    EntityID      NVARCHAR(80) NULL,
+    Details       NVARCHAR(MAX) NULL,
+    CreatedAt     DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+CREATE INDEX IX_AuditLog_CreatedAt ON AuditLog(CreatedAt);
+
+CREATE TABLE SavedFilter (
+    FilterID    INT IDENTITY PRIMARY KEY,
+    UserID      INT NOT NULL REFERENCES UserAccount(UserID),
+    Name        NVARCHAR(80) NOT NULL,
+    QueryString NVARCHAR(1000) NOT NULL DEFAULT '',
+    CreatedAt   DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    CONSTRAINT UQ_SavedFilter UNIQUE (UserID, Name)
+);
+
+CREATE TABLE RouteWaypoint (
+    WaypointID        INT IDENTITY PRIMARY KEY,
+    RouteID           INT NOT NULL REFERENCES Route(RouteID),
+    Sequence          INT NOT NULL,
+    Label             NVARCHAR(100) NOT NULL,
+    Latitude          FLOAT NOT NULL,
+    Longitude         FLOAT NOT NULL,
+    PlannedAltitudeFt INT NOT NULL DEFAULT 30000,
+    PlannedSpeedKts   INT NOT NULL DEFAULT 450,
+    StopAirportID     INT NULL REFERENCES Airport(AirportID),
+    CONSTRAINT UQ_RouteWaypoint UNIQUE (RouteID, Sequence)
+);
+
+CREATE TABLE ImportBatch (
+    BatchID          INT IDENTITY PRIMARY KEY,
+    UploadedByUserID INT NULL REFERENCES UserAccount(UserID),
+    FileName         NVARCHAR(255) NOT NULL,
+    TotalRows        INT NOT NULL DEFAULT 0,
+    ImportedRows     INT NOT NULL DEFAULT 0,
+    RejectedRows     INT NOT NULL DEFAULT 0,
+    Status           NVARCHAR(20) NOT NULL DEFAULT 'validated',
+    CreatedAt        DATETIME2 NOT NULL DEFAULT SYSDATETIME()
+);
+GO
