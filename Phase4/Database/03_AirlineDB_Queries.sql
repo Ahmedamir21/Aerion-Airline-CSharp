@@ -197,6 +197,21 @@ JOIN Seat newSeat ON newSeat.FlightID = t.FlightID AND newSeat.SeatNumber = @New
 WHERE t.TicketID = @TicketID AND t.Status <> 'cancelled'
   AND (@PassengerID IS NULL OR b.PassengerID = @PassengerID);
 
+-- Q24 Free seats of the same class as the seat of a ticket (change seat screen)
+-- Params: @TicketID, @PassengerID
+SELECT s2.SeatNumber
+FROM Ticket t
+JOIN Booking b ON b.BookingID = t.BookingID
+JOIN Seat s1 ON s1.FlightID = t.FlightID AND s1.SeatNumber = t.SeatNumber
+JOIN Seat s2 ON s2.FlightID = t.FlightID AND s2.FareClassID = s1.FareClassID
+WHERE t.TicketID = @TicketID AND b.PassengerID = @PassengerID
+  AND NOT EXISTS (SELECT 1 FROM Ticket x WHERE x.FlightID = s2.FlightID AND x.SeatNumber = s2.SeatNumber AND x.Status <> 'cancelled')
+ORDER BY LEN(s2.SeatNumber), s2.SeatNumber;
+
+-- Q25 Miles a booking added to the history (spent are negative, earned are positive); the cancel gives back the opposite
+-- Params: @LoyaltyID, @Like  (the C# code sends 'Booking 12: %')
+SELECT COALESCE(SUM(Miles), 0) AS NetMiles FROM LoyaltyMiles WHERE LoyaltyID = @LoyaltyID AND Note LIKE @Like;
+
 -- Q21 Miles history of a passenger
 -- Params: @PassengerID
 SELECT m.EntryNo, m.EntryDate, m.Miles, m.Note
@@ -299,6 +314,14 @@ ORDER BY f.DepartureDateTime;
 -- ============================================================================
 -- ADMINISTRATOR
 -- ============================================================================
+
+-- Q39 Find a passenger by username (counter booking)
+-- Params: @Username
+SELECT ps.PersonID
+FROM Passenger ps
+JOIN Person pe ON pe.PersonID = ps.PersonID
+JOIN UserAccount u ON u.UserID = pe.UserID
+WHERE u.Username = @Username;
 
 -- Q40 Create a staff or admin account (T-SQL block)
 -- Params: @Username, @PasswordHash, @Role, @Name, @Contact, @Position
