@@ -1,13 +1,16 @@
-# Phase 4 - Project Phase 1 (Team 112)
+# Phase 4 - Implementation (Team 112)
 
-CSAI 202 Airline Management System. This folder has only the Phase 4 deliverables.
+CSAI 202 Airline Management System. This folder has the Phase 4 deliverables (Project Phase 1 and Project Phase 2).
 
 ## What is inside
 - `Aerion/` the web project (ASP.NET Core Razor Pages, C#, ADO.NET). It works on the new AirlineDB database.
 - `Database/01_AirlineDB_Create.sql` creates AirlineDB and the 18 tables from the Phase 3 schema report.
 - `Database/02_AirlineDB_Data.sql` fills every table with random data (40 people, 36 flights, 62 bookings, 115 tickets, 125 bags, 8241 seats).
 - `Database/03_AirlineDB_Queries.sql` has all the queries the application needs, numbered Q01 to Q64.
-- `Report/CSAI202_F26_T112_Phase1_Screens.pdf` the report with every screen and what it does.
+- `Report/CSAI202_F26_T112_Phase1_Screens.pdf` the report with every screen and what it does (Project Phase 1).
+- `Report/CSAI202_F26_T112_Phase2_FullReport.pdf` one report with analysis, design, implementation and the workload distribution page (Project Phase 2).
+- `Video/Demo_Video_Script.md` what to say and show in the 5 minute demo video.
+- `Submission/` the two zip files named for the classroom. The `.bak` backup and the video are not here, the team adds them.
 
 ## How to run
 1. Open SSMS and run `01_AirlineDB_Create.sql`, then `02_AirlineDB_Data.sql`.

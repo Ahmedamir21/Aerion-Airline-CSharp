@@ -25,8 +25,19 @@ public class CrewModel : AppPage
 
     public IActionResult OnPostAdd(int flightId, int crewId)
     {
-        Db.Execute("INSERT INTO CrewAssignment (FlightID, CrewID) VALUES (@f,@c)", ("@f", flightId), ("@c", crewId));
-        Ok("Crew member assigned.");
+        // the crew member must exist, the flight must exist and they must not already be on a flight at the same time
+        int busy = Db.Int("SELECT COUNT(*) FROM CrewAssignment x JOIN Flight f2 ON f2.FlightID = x.FlightID, Flight f1 " +
+                          "WHERE x.CrewID = @c AND f1.FlightID = @f AND f2.DepartureDateTime < f1.ArrivalDateTime AND f2.ArrivalDateTime > f1.DepartureDateTime",
+                          ("@c", crewId), ("@f", flightId));
+        int exists = Db.Int("SELECT (SELECT COUNT(*) FROM CrewMember WHERE CrewID=@c) * (SELECT COUNT(*) FROM Flight WHERE FlightID=@f)",
+                            ("@c", crewId), ("@f", flightId));
+        if (exists == 0) Err("Choose a flight and a crew member.");
+        else if (busy > 0) Err("This crew member is already on a flight at that time.");
+        else
+        {
+            Db.Execute("INSERT INTO CrewAssignment (FlightID, CrewID) VALUES (@f,@c)", ("@f", flightId), ("@c", crewId));
+            Ok("Crew member assigned.");
+        }
         return RedirectToPage(new { flightId });
     }
 
