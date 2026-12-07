@@ -35,46 +35,78 @@ public class IndexModel : AppPage
         if (string.IsNullOrWhiteSpace(Q)) return;
         // Search by booking number or by part of the passenger's name.
         int.TryParse(Q.Trim().TrimStart('#'), out int number);
-        Rows = Db.Query(
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@n", number);
+        ps.Add("@like", "%" + Q.Trim() + "%");
+        DataTable table = Db.Select(
             "SELECT TOP 50 b.BookingID, t.TicketID, p.Name, f.FlightNumber, f.DepartureDateTime, t.SeatNumber AS Seat, t.Status, b.Status AS BStatus, " +
             "g.BagID, g.TagNumber, g.Status AS BagStatus, g.CurrentLocation AS BagLocation " +
             "FROM Booking b JOIN Person p ON p.PersonID = b.PassengerID JOIN Ticket t ON t.BookingID = b.BookingID " +
             "JOIN Flight f ON f.FlightID = t.FlightID LEFT JOIN Baggage g ON g.TicketID = t.TicketID " +
-            "WHERE b.BookingID = @n OR p.Name LIKE @like ORDER BY f.DepartureDateTime DESC",
-            r => new TicketRow { BookingId = r.Int("BookingID"), TicketId = r.Int("TicketID"), Passenger = r.Str("Name"), Flight = r.Str("FlightNumber"), Dep = r.Date("DepartureDateTime"), Seat = r.Str("Seat"), Status = r.Str("Status"), BookingStatus = r.Str("BStatus"), BagId = r.NInt("BagID"), BagTag = r.NStr("TagNumber"), BagStatus = r.NStr("BagStatus"), BagLocation = r.NStr("BagLocation") },
-            ("@n", number), ("@like", "%" + Q.Trim() + "%"));
+            "WHERE b.BookingID = @n OR p.Name LIKE @like ORDER BY f.DepartureDateTime DESC", ps);
+        foreach (DataRow row in table.Rows)
+        {
+            TicketRow ticket = new TicketRow();
+            ticket.BookingId = Row.Int(row, "BookingID");
+            ticket.TicketId = Row.Int(row, "TicketID");
+            ticket.Passenger = Row.Str(row, "Name");
+            ticket.Flight = Row.Str(row, "FlightNumber");
+            ticket.Dep = Row.Date(row, "DepartureDateTime");
+            ticket.Seat = Row.Str(row, "Seat");
+            ticket.Status = Row.Str(row, "Status");
+            ticket.BookingStatus = Row.Str(row, "BStatus");
+            ticket.BagId = Row.NInt(row, "BagID");
+            ticket.BagTag = Row.NStr(row, "TagNumber");
+            ticket.BagStatus = Row.NStr(row, "BagStatus");
+            ticket.BagLocation = Row.NStr(row, "BagLocation");
+            Rows.Add(ticket);
+        }
+    }
+
+    private IActionResult BackToSearch(string? q)
+    {
+        RouteValueDictionary route = new RouteValueDictionary();
+        route.Add("q", q);
+        return RedirectToPage(route);
     }
 
     public IActionResult OnPostCheckIn(int ticketId, string q)
     {
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@t", ticketId);
         int n = Db.Execute(
             "UPDATE t SET t.Status = 'checked in' FROM Ticket t JOIN Booking b ON b.BookingID = t.BookingID " +
-            "WHERE t.TicketID = @t AND t.Status = 'issued' AND b.Status = 'confirmed'", ("@t", ticketId));
+            "WHERE t.TicketID = @t AND t.Status = 'issued' AND b.Status = 'confirmed'", ps);
         if (n == 1)
         {
-            Db.Execute("UPDATE Baggage SET Status = 'checked in' WHERE TicketID = @t AND Status = 'not checked in'", ("@t", ticketId));
+            Db.Execute("UPDATE Baggage SET Status = 'checked in' WHERE TicketID = @t AND Status = 'not checked in'", ps);
             Ok("Passenger checked in.");
         }
         else Err("This ticket cannot be checked in.");
-        return RedirectToPage(new { q });
+        return BackToSearch(q);
     }
 
     public IActionResult OnPostMoveSeat(int ticketId, string seat, string q)
     {
-        var res = _svc.ChangeSeat(ticketId, (seat ?? "").Trim().ToUpper(), null);
+        BookResult res = _svc.ChangeSeat(ticketId, (seat ?? "").Trim().ToUpper(), null);
         if (res.Ok) Ok(res.Message); else Err(res.Message);
-        return RedirectToPage(new { q });
+        return BackToSearch(q);
     }
 
     public IActionResult OnPostBag(int bagId, string status, decimal? weight, string? location, string q)
     {
-        string[] allowed = { "checked in", "loaded", "delayed", "lost", "delivered" };
-        if (!allowed.Contains(status)) { Err("Choose a valid bag status."); return RedirectToPage(new { q }); }
+        bool allowed = status == "checked in" || status == "loaded" || status == "delayed" || status == "lost" || status == "delivered";
+        if (!allowed) { Err("Choose a valid bag status."); return BackToSearch(q); }
+
         // Registering the weight happens at check-in; later this form marks delayed or lost.
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@s", status);
+        ps.Add("@w", weight);
+        ps.Add("@l", string.IsNullOrWhiteSpace(location) ? null : location.Trim());
+        ps.Add("@b", bagId);
         Db.Execute("UPDATE Baggage SET Status = @s, Weight = CASE WHEN @w IS NULL THEN Weight ELSE @w END, " +
-            "CurrentLocation = CASE WHEN @l IS NULL THEN CurrentLocation ELSE @l END WHERE BagID = @b",
-            ("@s", status), ("@w", weight), ("@l", string.IsNullOrWhiteSpace(location) ? null : location.Trim()), ("@b", bagId));
+            "CurrentLocation = CASE WHEN @l IS NULL THEN CurrentLocation ELSE @l END WHERE BagID = @b", ps);
         Ok("Bag updated.");
-        return RedirectToPage(new { q });
+        return BackToSearch(q);
     }
 }

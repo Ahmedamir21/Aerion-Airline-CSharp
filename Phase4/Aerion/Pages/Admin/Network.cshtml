@@ -9,7 +9,7 @@
         <div class="form-group"><label for="city">City</label><input id="city" name="city" /></div>
         <button type="submit" class="btn-primary">Add airport</button>
     </form>
-    <p class="muted">@string.Join(", ", Model.Airports.Select(a => a.Text))</p>
+    <p class="muted">@Model.AirportList</p>
 </div>
 <div class="section-panel">
     <h2><i class="fas fa-route"></i> Routes</h2>

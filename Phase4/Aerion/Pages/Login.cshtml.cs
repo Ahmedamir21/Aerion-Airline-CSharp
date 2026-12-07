@@ -17,19 +17,37 @@ public class LoginModel : AppPage
         string key = (Request.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "") + "|" + Username.ToLower();
         lock (Failures)
         {
-            var recent = Failures.GetValueOrDefault(key, new()).Where(t => t > DateTime.Now.AddMinutes(-5)).ToList();
-            Failures[key] = recent;
+            List<DateTime> recent;
+            if (Failures.ContainsKey(key)) recent = Failures[key];
+            else recent = new List<DateTime>();
+
+            List<DateTime> fresh = new List<DateTime>();
+            foreach (DateTime time in recent)
+            {
+                if (time > DateTime.Now.AddMinutes(-5)) fresh.Add(time);
+            }
+            Failures[key] = fresh;
             if (Failures.Count > 5000) Failures.Clear();
-            if (recent.Count >= 5)
+            if (fresh.Count >= 5)
             {
                 Err("Too many failed attempts. Try again in a few minutes.");
                 return Page();
             }
         }
 
-        var user = Db.One("SELECT UserID, PasswordHash, Role FROM UserAccount WHERE Username = @u",
-            r => new { Id = r.Int("UserID"), Hash = r.Str("PasswordHash"), Role = r.Str("Role") }, ("@u", Username));
-        if (user == null || !Security.Verify(Password, user.Hash))
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@u", Username);
+        DataTable users = Db.Select("SELECT UserID, PasswordHash, Role FROM UserAccount WHERE Username = @u", ps);
+        if (users.Rows.Count == 0)
+        {
+            lock (Failures) { Failures[key].Add(DateTime.Now); }
+            Err("Invalid username or password.");
+            return Page();
+        }
+        DataRow user = users.Rows[0];
+        int userId = Row.Int(user, "UserID");
+        string userRole = Row.Str(user, "Role");
+        if (!Security.Verify(Password, Row.Str(user, "PasswordHash")))
         {
             lock (Failures) { Failures[key].Add(DateTime.Now); }
             Err("Invalid username or password.");
@@ -37,29 +55,31 @@ public class LoginModel : AppPage
         }
 
         HttpContext.Session.Clear();
-        HttpContext.Session.SetInt32("uid", user.Id);
-        HttpContext.Session.SetString("role", user.Role);
+        HttpContext.Session.SetInt32("uid", userId);
+        HttpContext.Session.SetString("role", userRole);
         // One Person row per account. The same PersonID is the key of Employee and of Passenger,
         // so a staff member who also flies simply has both rows.
-        var person = Db.One(
+        Dictionary<string, object?> psPerson = new Dictionary<string, object?>();
+        psPerson.Add("@u", userId);
+        DataTable people = Db.Select(
             "SELECT p.PersonID, p.Name, " +
             "CASE WHEN e.PersonID IS NOT NULL THEN 1 ELSE 0 END AS IsEmployee, " +
             "CASE WHEN ps.PersonID IS NOT NULL THEN 1 ELSE 0 END AS IsPassenger " +
             "FROM Person p LEFT JOIN Employee e ON e.PersonID = p.PersonID LEFT JOIN Passenger ps ON ps.PersonID = p.PersonID " +
-            "WHERE p.UserID = @u",
-            r => new { Id = r.Int("PersonID"), Name = r.Str("Name"), IsEmployee = r.Int("IsEmployee") == 1, IsPassenger = r.Int("IsPassenger") == 1 },
-            ("@u", user.Id));
-        if (person == null)
+            "WHERE p.UserID = @u", psPerson);
+        if (people.Rows.Count == 0)
         {
             Err("This account has no profile. Ask an administrator.");
             return Page();
         }
-        HttpContext.Session.SetString("name", person.Name);
-        if (person.IsEmployee) HttpContext.Session.SetInt32("eid", person.Id);
-        if (person.IsPassenger) HttpContext.Session.SetInt32("pid", person.Id);
+        DataRow person = people.Rows[0];
+        int personId = Row.Int(person, "PersonID");
+        HttpContext.Session.SetString("name", Row.Str(person, "Name"));
+        if (Row.Int(person, "IsEmployee") == 1) HttpContext.Session.SetInt32("eid", personId);
+        if (Row.Int(person, "IsPassenger") == 1) HttpContext.Session.SetInt32("pid", personId);
 
         // Only local paths are allowed, so nobody can bounce a user to another site.
-        if (!string.IsNullOrEmpty(Next) && Url.IsLocalUrl(Next) && user.Role != "admin") return LocalRedirect(Next);
-        return RedirectToPage(user.Role == "admin" ? "/Admin/Index" : user.Role == "staff" ? "/Staff/Index" : "/MyBookings");
+        if (!string.IsNullOrEmpty(Next) && Url.IsLocalUrl(Next) && userRole != "admin") return LocalRedirect(Next);
+        return RedirectToPage(userRole == "admin" ? "/Admin/Index" : userRole == "staff" ? "/Staff/Index" : "/MyBookings");
     }
 }

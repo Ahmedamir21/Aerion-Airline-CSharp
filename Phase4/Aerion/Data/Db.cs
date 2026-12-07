@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.Data.SqlClient;
 
 namespace Aerion.Data;
@@ -15,165 +16,140 @@ public class Db
 
     public SqlConnection Open()
     {
-        var con = new SqlConnection(_cs);
+        SqlConnection con = new SqlConnection(_cs);
         con.Open();
         return con;
     }
 
-    public List<T> Query<T>(string sql, Func<SqlDataReader, T> map, params (string, object?)[] ps)
+    // Runs a SELECT and returns all rows in a DataTable.
+    public DataTable Select(string sql, Dictionary<string, object?>? parameters = null)
     {
-        using var con = Open();
-        return Runner.Query(con, null, sql, map, ps);
-    }
-
-    public T? One<T>(string sql, Func<SqlDataReader, T> map, params (string, object?)[] ps) where T : class
-    {
-        return Query(sql, map, ps).FirstOrDefault();
-    }
-
-    public object? Scalar(string sql, params (string, object?)[] ps)
-    {
-        using var con = Open();
-        return Runner.Scalar(con, null, sql, ps);
-    }
-
-    public int Int(string sql, params (string, object?)[] ps)
-    {
-        var v = Scalar(sql, ps);
-        return v == null || v is DBNull ? 0 : Convert.ToInt32(v);
-    }
-
-    public int Execute(string sql, params (string, object?)[] ps)
-    {
-        using var con = Open();
-        return Runner.Execute(con, null, sql, ps);
-    }
-
-    // Runs several statements as one unit: all of them succeed or none is saved.
-    public T InTransaction<T>(Func<Tx, T> work)
-    {
-        using var con = Open();
-        using var tran = con.BeginTransaction();
-        try
+        using (SqlConnection con = Open())
         {
-            var result = work(new Tx(con, tran));
-            tran.Commit();
-            return result;
+            using (SqlCommand cmd = new SqlCommand(sql, con))
+            {
+                AddParameters(cmd, parameters);
+                using (SqlDataReader reader = cmd.ExecuteReader())
+                {
+                    DataTable table = new DataTable();
+                    table.Load(reader);
+                    return table;
+                }
+            }
         }
-        catch
+    }
+
+    public object? Scalar(string sql, Dictionary<string, object?>? parameters = null)
+    {
+        using (SqlConnection con = Open())
         {
-            tran.Rollback();
-            throw;
+            using (SqlCommand cmd = new SqlCommand(sql, con))
+            {
+                AddParameters(cmd, parameters);
+                return cmd.ExecuteScalar();
+            }
+        }
+    }
+
+    public int Int(string sql, Dictionary<string, object?>? parameters = null)
+    {
+        object? value = Scalar(sql, parameters);
+        if (value == null || value == DBNull.Value) return 0;
+        return Convert.ToInt32(value);
+    }
+
+    // Runs INSERT, UPDATE or DELETE and returns the number of affected rows.
+    public int Execute(string sql, Dictionary<string, object?>? parameters = null)
+    {
+        using (SqlConnection con = Open())
+        {
+            using (SqlCommand cmd = new SqlCommand(sql, con))
+            {
+                AddParameters(cmd, parameters);
+                return cmd.ExecuteNonQuery();
+            }
+        }
+    }
+
+    // Starts a transaction: every statement is saved together, or none of them.
+    public DbTransaction BeginTransaction()
+    {
+        return new DbTransaction(_cs);
+    }
+
+    public static void AddParameters(SqlCommand cmd, Dictionary<string, object?>? parameters)
+    {
+        if (parameters == null) return;
+        foreach (string name in parameters.Keys)
+        {
+            object value = parameters[name] ?? DBNull.Value;
+            cmd.Parameters.AddWithValue(name, value);
         }
     }
 }
 
-public class Tx
+// One open connection with a transaction, so several statements can run as one unit.
+public class DbTransaction
 {
     private readonly SqlConnection _con;
     private readonly SqlTransaction _tran;
+    private bool _finished;
 
-    public Tx(SqlConnection con, SqlTransaction tran)
+    public DbTransaction(string connectionString)
     {
-        _con = con;
-        _tran = tran;
+        _con = new SqlConnection(connectionString);
+        _con.Open();
+        _tran = _con.BeginTransaction();
     }
 
-    public List<T> Query<T>(string sql, Func<SqlDataReader, T> map, params (string, object?)[] ps)
-        => Runner.Query(_con, _tran, sql, map, ps);
-
-    public object? Scalar(string sql, params (string, object?)[] ps)
-        => Runner.Scalar(_con, _tran, sql, ps);
-
-    public int Execute(string sql, params (string, object?)[] ps)
-        => Runner.Execute(_con, _tran, sql, ps);
-}
-
-internal static class Runner
-{
-    private static SqlCommand Make(SqlConnection con, SqlTransaction? tran, string sql, (string, object?)[] ps)
+    public DataTable Select(string sql, Dictionary<string, object?>? parameters = null)
     {
-        var cmd = new SqlCommand(sql, con, tran);
-        foreach (var (name, value) in ps)
+        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
         {
-            cmd.Parameters.AddWithValue(name, value ?? DBNull.Value);
+            Db.AddParameters(cmd, parameters);
+            using (SqlDataReader reader = cmd.ExecuteReader())
+            {
+                DataTable table = new DataTable();
+                table.Load(reader);
+                return table;
+            }
         }
-        return cmd;
     }
 
-    public static List<T> Query<T>(SqlConnection con, SqlTransaction? tran, string sql,
-        Func<SqlDataReader, T> map, (string, object?)[] ps)
+    public object? Scalar(string sql, Dictionary<string, object?>? parameters = null)
     {
-        using var cmd = Make(con, tran, sql, ps);
-        using var reader = cmd.ExecuteReader();
-        var list = new List<T>();
-        while (reader.Read())
+        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
         {
-            list.Add(map(reader));
+            Db.AddParameters(cmd, parameters);
+            return cmd.ExecuteScalar();
         }
-        return list;
     }
 
-    public static object? Scalar(SqlConnection con, SqlTransaction? tran, string sql, (string, object?)[] ps)
+    public int Execute(string sql, Dictionary<string, object?>? parameters = null)
     {
-        using var cmd = Make(con, tran, sql, ps);
-        return cmd.ExecuteScalar();
+        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
+        {
+            Db.AddParameters(cmd, parameters);
+            return cmd.ExecuteNonQuery();
+        }
     }
 
-    public static int Execute(SqlConnection con, SqlTransaction? tran, string sql, (string, object?)[] ps)
+    public void Commit()
     {
-        using var cmd = Make(con, tran, sql, ps);
-        return cmd.ExecuteNonQuery();
-    }
-}
-
-public static class ReaderExtensions
-{
-    public static string Str(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? "" : r.GetString(i);
+        _tran.Commit();
+        _finished = true;
     }
 
-    public static string? NStr(this SqlDataReader r, string col)
+    public void Rollback()
     {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? null : r.GetString(i);
+        if (_finished) return;
+        _tran.Rollback();
+        _finished = true;
     }
 
-    public static int Int(this SqlDataReader r, string col)
+    public void Close()
     {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? 0 : Convert.ToInt32(r.GetValue(i));
-    }
-
-    public static int? NInt(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? null : Convert.ToInt32(r.GetValue(i));
-    }
-
-    public static decimal Dec(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? 0m : Convert.ToDecimal(r.GetValue(i));
-    }
-
-    public static DateTime Date(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return r.GetDateTime(i);
-    }
-
-    public static DateTime? NDate(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return r.IsDBNull(i) ? null : r.GetDateTime(i);
-    }
-
-    public static bool Bool(this SqlDataReader r, string col)
-    {
-        int i = r.GetOrdinal(col);
-        return !r.IsDBNull(i) && r.GetBoolean(i);
+        _tran.Dispose();
+        _con.Dispose();
     }
 }

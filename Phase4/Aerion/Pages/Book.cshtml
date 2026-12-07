@@ -2,9 +2,19 @@
 @model BookModel
 @{
     ViewData["Title"] = "Select seats";
-    int totalSeats = Model.Cabins.Sum(c => c.Rows.Sum(r => r.Groups.Sum(g => g.Count)));
+    int totalSeats = 0;
+    foreach (var cabin in Model.Cabins)
+    {
+        foreach (var row in cabin.Rows)
+        {
+            foreach (var group in row.Groups) totalSeats += group.Count;
+        }
+    }
     int freeSeats = totalSeats - Model.Taken.Count;
-    string Price(decimal value) => value.ToString("N0");
+    string Price(decimal value)
+    {
+        return value.ToString("N0");
+    }
 }
 <div class="seat-page">
     <div class="seat-head">
@@ -30,8 +40,9 @@
     <div class="seat-layout">
         <div class="plane" id="plane">
             <div class="plane-nose" aria-hidden="true"></div>
-            @foreach (var cabin in Model.Cabins.Where(c => c.Rows.Count > 0))
+            @foreach (var cabin in Model.Cabins)
             {
+                if (cabin.Rows.Count == 0) { continue; }
                 bool business = cabin.Name == "Business";
                 string cabinKey = cabin.Name.ToLower();
                 decimal price = business ? Model.Business : Model.Economy;
@@ -48,22 +59,22 @@
                         <span class="row-no"></span>
                         @foreach (var group in cabin.Rows[0].Groups)
                         {
-                            <div class="grp">@foreach (var seat in group) { <span class="letter">@seat.Last()</span> }</div>
+                            <div class="grp">@foreach (var seat in group) { <span class="letter">@seat[seat.Length - 1]</span> }</div>
                         }
                     </div>
                     @foreach (var row in cabin.Rows)
                     {
-                        <div class="seat-row@(Model.ExitRows.Contains(row.Number) ? " exit" : "")">
+                        <div class="seat-row@(Model.IsExitRow(row.Number) ? " exit" : "")">
                             <span class="row-no">@row.Number</span>
                             @foreach (var group in row.Groups)
                             {
                                 <div class="grp">
                                     @foreach (var seat in group)
                                     {
-                                        bool taken = Model.Taken.Contains(seat);
+                                        bool taken = Model.IsSeatTaken(seat);
                                         <button type="button" class="seat @(business ? "biz" : "eco") @(taken ? "taken" : "free")"
                                                 data-seat="@seat" data-price="@price" data-class="@cabinKey" disabled="@taken"
-                                                aria-label="Seat @seat @(taken ? "taken" : cabinKey)">@seat.Last()</button>
+                                                aria-label="Seat @seat @(taken ? "taken" : cabinKey)">@seat[seat.Length - 1]</button>
                                     }
                                 </div>
                             }

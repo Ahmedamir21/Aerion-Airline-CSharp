@@ -30,7 +30,7 @@ public class PassengerProfileModel : AppPage
             Err("Enter a valid passport number.");
             return Page();
         }
-        if (Db.Int("SELECT COUNT(*) FROM Person WHERE Passport = @p", ("@p", passport)) > 0)
+        if (Db.Int("SELECT COUNT(*) FROM Person WHERE Passport = @p", new Dictionary<string, object?> { { "@p", passport } }) > 0)
         {
             Err("That passport number is already registered.");
             return Page();
