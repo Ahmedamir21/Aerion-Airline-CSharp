@@ -30,7 +30,7 @@ public class FlightStatusModel : AppPage
     public void OnGet()
     {
         DataTable flights = Db.Select(
-            "SELECT TOP 60 f.FlightID, f.FlightNumber, a.Code + ' → ' + b.Code AS Route, f.DepartureDateTime, f.Status FROM Flight f " +
+            "SELECT TOP 60 f.FlightID, f.FlightNumber, a.Code + N' → ' + b.Code AS Route, f.DepartureDateTime, f.Status FROM Flight f " +
             "JOIN Route r ON r.RouteID = f.RouteID JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID " +
             "WHERE f.DepartureDateTime > DATEADD(day, -1, SYSDATETIME()) ORDER BY f.DepartureDateTime");
         foreach (DataRow row in flights.Rows)

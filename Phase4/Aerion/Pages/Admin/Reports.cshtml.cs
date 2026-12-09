@@ -39,7 +39,7 @@ public class ReportsModel : AppPage
     {
         // Revenue per route (only tickets that were not cancelled).
         DataTable routes = Db.Select(
-            "SELECT a.Code + ' → ' + b.Code AS Route, COUNT(t.TicketID) AS Sold, ISNULL(SUM(t.FarePaid),0) AS Revenue " +
+            "SELECT a.Code + N' → ' + b.Code AS Route, COUNT(t.TicketID) AS Sold, ISNULL(SUM(t.FarePaid),0) AS Revenue " +
             "FROM Route r JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID " +
             "JOIN Flight f ON f.RouteID = r.RouteID LEFT JOIN Ticket t ON t.FlightID = f.FlightID AND t.Status <> 'cancelled' " +
             "GROUP BY a.Code, b.Code ORDER BY Revenue DESC");
@@ -54,7 +54,7 @@ public class ReportsModel : AppPage
 
         // How full each flight is.
         DataTable flights = Db.Select(
-            "SELECT TOP 40 f.FlightNumber, a.Code + ' → ' + b.Code AS Route, f.DepartureDateTime, ac.SeatCount AS Total, COUNT(t.TicketID) AS Sold " +
+            "SELECT TOP 40 f.FlightNumber, a.Code + N' → ' + b.Code AS Route, f.DepartureDateTime, ac.SeatCount AS Total, COUNT(t.TicketID) AS Sold " +
             "FROM Flight f JOIN Route r ON r.RouteID = f.RouteID JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID " +
             "JOIN Aircraft ac ON ac.AircraftID = f.AircraftID LEFT JOIN Ticket t ON t.FlightID = f.FlightID AND t.Status <> 'cancelled' " +
             "GROUP BY f.FlightID, f.FlightNumber, a.Code, b.Code, f.DepartureDateTime, ac.SeatCount ORDER BY 100.0 * COUNT(t.TicketID) / ac.SeatCount DESC");

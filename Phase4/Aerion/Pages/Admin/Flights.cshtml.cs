@@ -95,7 +95,7 @@ public class FlightsModel : AppPage
 
     private void Load()
     {
-        DataTable routes = Db.Select("SELECT r.RouteID, a.City + ' (' + a.Code + ') → ' + b.City + ' (' + b.Code + ')' AS T FROM Route r JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID ORDER BY a.City, b.City");
+        DataTable routes = Db.Select("SELECT r.RouteID, a.City + N' (' + a.Code + N') → ' + b.City + ' (' + b.Code + ')' AS T FROM Route r JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID ORDER BY a.City, b.City");
         foreach (DataRow row in routes.Rows)
         {
             RouteOption option = new RouteOption();
@@ -115,7 +115,7 @@ public class FlightsModel : AppPage
         }
 
         DataTable flights = Db.Select(
-            "SELECT TOP 80 f.FlightID, f.FlightNumber, a.Code + ' → ' + b.Code AS Route, f.DepartureDateTime, f.ArrivalDateTime, f.Status, ac.Model, f.RouteID, f.AircraftID " +
+            "SELECT TOP 80 f.FlightID, f.FlightNumber, a.Code + N' → ' + b.Code AS Route, f.DepartureDateTime, f.ArrivalDateTime, f.Status, ac.Model, f.RouteID, f.AircraftID " +
             "FROM Flight f JOIN Route r ON r.RouteID = f.RouteID JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID " +
             "JOIN Aircraft ac ON ac.AircraftID = f.AircraftID ORDER BY f.DepartureDateTime DESC");
         foreach (DataRow row in flights.Rows)

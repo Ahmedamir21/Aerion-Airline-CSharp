@@ -44,7 +44,7 @@ public class NetworkModel : AppPage
             AirportList += airport.Text;
         }
 
-        DataTable routes = Db.Select("SELECT a.Code + ' → ' + b.Code AS R, r.Distance, r.BaseFare FROM Route r JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID ORDER BY a.Code, b.Code");
+        DataTable routes = Db.Select("SELECT a.Code + N' → ' + b.Code AS R, r.Distance, r.BaseFare FROM Route r JOIN Airport a ON a.AirportID = r.DepAirportID JOIN Airport b ON b.AirportID = r.ArrAirportID ORDER BY a.Code, b.Code");
         foreach (DataRow row in routes.Rows)
         {
             NetworkRouteRow route = new NetworkRouteRow();
