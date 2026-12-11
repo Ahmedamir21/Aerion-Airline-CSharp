@@ -30,17 +30,17 @@ public class PassengerProfileModel : AppPage
             Err("Enter a valid passport number.");
             return Page();
         }
-        if (Db.Int("SELECT COUNT(*) FROM Passenger WHERE PassportNumber = @p", ("@p", passport)) > 0)
+        if (Db.Int("SELECT COUNT(*) FROM Person WHERE Passport = @p", new Dictionary<string, object?> { { "@p", passport } }) > 0)
         {
             Err("That passport number is already registered.");
             return Page();
         }
 
-        int pid = Seeder.AddPassengerProfile(Db, UserId!.Value, DisplayName, passport);
-        if (!string.IsNullOrWhiteSpace(Contact))
-            Db.Execute("UPDATE Passenger SET Contact = @c WHERE PassengerID = @p", ("@c", Contact.Trim()), ("@p", pid));
+        // The staff member is already a Person (same PersonID as in Employee), so only the passenger rows are added.
+        int personId = EmployeeId!.Value;
+        Seeder.AddPassengerProfile(Db, personId, passport, string.IsNullOrWhiteSpace(Contact) ? null : Contact.Trim());
 
-        HttpContext.Session.SetInt32("pid", pid);
+        HttpContext.Session.SetInt32("pid", personId);
         Ok($"Passenger profile created. You get {Discount}% off every booking.");
         return RedirectToPage("/Search");
     }

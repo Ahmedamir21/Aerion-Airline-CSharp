@@ -15,11 +15,11 @@
         <button type="submit" class="btn-primary">Filter</button>
     </form>
     <table>
-        <thead><tr><th>#</th><th>Passenger</th><th>Flight</th><th>Booked</th><th>Amount</th><th>Status</th><th>Made by</th></tr></thead>
+        <thead><tr><th>#</th><th>Passenger</th><th>Flight</th><th>Booked</th><th>Amount</th><th>Status</th><th>Tickets</th></tr></thead>
         <tbody>
         @foreach (var r in Model.Rows)
         {
-            <tr><td>@r.Id</td><td>@r.Passenger</td><td>@r.Flight</td><td>@r.Booked.ToString("dd MMM yyyy HH:mm")</td><td>$@r.Amount.ToString("N2")</td><td>@r.Status</td><td>@r.By</td></tr>
+            <tr><td>@r.Id</td><td>@r.Passenger</td><td>@r.Flight</td><td>@r.Booked.ToString("dd MMM yyyy HH:mm")</td><td>$@r.Amount.ToString("N2")</td><td>@r.Status</td><td>@r.Tickets</td></tr>
         }
         </tbody>
     </table>

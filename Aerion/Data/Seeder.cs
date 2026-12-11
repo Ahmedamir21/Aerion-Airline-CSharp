@@ -1,53 +1,17 @@
 namespace Aerion.Data;
 
-// Fills an empty database with demo data the first time the app runs.
+// First run only: makes sure the fare classes and the first admin exist.
+// The sample data (airports, flights, bookings ...) comes from Database/02_AirlineDB_Data.sql.
 public static class Seeder
 {
     public static void Run(Db db, IConfiguration config, bool isDevelopment)
     {
-        if (db.Int("SELECT COUNT(*) FROM Airport") > 0) return;
+        if (db.Int("SELECT COUNT(*) FROM FareClass") == 0)
+            db.Execute("INSERT INTO FareClass (ClassName, MilesRate) VALUES ('Economy',1),('Business',2)");
 
-        db.Execute("INSERT INTO FareClass (ClassName, PriceMultiplier, MilesRate) VALUES ('Economy',1,1),('Business',2.8,2)");
+        if (db.Int("SELECT COUNT(*) FROM UserAccount") > 0) return;
 
-        var airports = new[]
-        {
-            ("CAI","Cairo International","Cairo","Egypt"), ("HRG","Hurghada International","Hurghada","Egypt"),
-            ("SSH","Sharm El Sheikh International","Sharm El Sheikh","Egypt"), ("LXR","Luxor International","Luxor","Egypt"),
-            ("DXB","Dubai International","Dubai","UAE"), ("JED","King Abdulaziz International","Jeddah","Saudi Arabia"),
-            ("RUH","King Khalid International","Riyadh","Saudi Arabia"), ("DOH","Hamad International","Doha","Qatar"),
-            ("IST","Istanbul Airport","Istanbul","Turkey"), ("LHR","Heathrow","London","UK"),
-            ("CDG","Charles de Gaulle","Paris","France"), ("FRA","Frankfurt Airport","Frankfurt","Germany"),
-            ("FCO","Fiumicino","Rome","Italy"), ("JFK","John F. Kennedy","New York","USA"), ("NRT","Narita International","Tokyo","Japan")
-        };
-        foreach (var a in airports)
-            db.Execute("INSERT INTO Airport (Code, Name, City, Country) VALUES (@c,@n,@t,@y)",
-                ("@c", a.Item1), ("@n", a.Item2), ("@t", a.Item3), ("@y", a.Item4));
-
-        // (destination, km, economy fare in USD) - all routes start from Cairo and come back.
-        var routes = new[]
-        {
-            ("HRG",400,70),("SSH",360,75),("LXR",510,65),("JED",1210,180),("IST",1230,190),("RUH",1630,210),
-            ("FCO",2130,280),("DOH",2360,240),("DXB",2420,260),("FRA",2900,310),("CDG",3210,320),("LHR",3510,340),("JFK",9030,690),("NRT",9550,780)
-        };
-        foreach (var r in routes)
-        {
-            db.Execute("INSERT INTO Route (DepartureAirportID, ArrivalAirportID, DistanceKm, BaseFare) " +
-                       "SELECT a.AirportID, b.AirportID, @k, @f FROM Airport a, Airport b WHERE a.Code='CAI' AND b.Code=@d",
-                ("@k", r.Item2), ("@f", r.Item3), ("@d", r.Item1));
-            db.Execute("INSERT INTO Route (DepartureAirportID, ArrivalAirportID, DistanceKm, BaseFare) " +
-                       "SELECT b.AirportID, a.AirportID, @k, @f FROM Airport a, Airport b WHERE a.Code='CAI' AND b.Code=@d",
-                ("@k", r.Item2), ("@f", r.Item3), ("@d", r.Item1));
-        }
-
-        var aircraft = new[] { ("SU-AE1","Airbus A320-200",180), ("SU-BE2","Boeing 737-800",189), ("SU-CE3","Airbus A321-200",220), ("SU-DE4","Airbus A330-300",300), ("SU-EE5","Boeing 777-300ER",380) };
-        foreach (var a in aircraft)
-            db.Execute("INSERT INTO Aircraft (RegistrationNumber, Model, TotalSeats) VALUES (@r,@m,@s)", ("@r", a.Item1), ("@m", a.Item2), ("@s", a.Item3));
-
-        var crew = new[] { ("Capt. Hossam Raafat","pilot"), ("Capt. Mona Fawzy","pilot"), ("F/O Tarek Anwar","co-pilot"), ("F/O Sara Lotfy","co-pilot"), ("Rania Gaber","cabin crew"), ("Karim Saad","cabin crew"), ("Dalia Younis","cabin crew"), ("Amr Zaki","cabin crew") };
-        foreach (var c in crew)
-            db.Execute("INSERT INTO CrewMember (Name, CrewRole, LicenseNo) VALUES (@n,@r,@l)", ("@n", c.Item1), ("@r", c.Item2), ("@l", "EG-" + Math.Abs(c.Item1.GetHashCode() % 90000 + 10000)));
-
-        // The first admin gets the password from configuration (Seed:AdminPassword).
+        // Only the first admin is created by hand. The password comes from configuration (Seed:AdminPassword).
         // Without it a random one is generated and printed once, so no default password exists.
         string adminPassword = config["Seed:AdminPassword"] ?? "";
         if (adminPassword.Length < 10)
@@ -55,75 +19,147 @@ public static class Seeder
             adminPassword = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(12)).Replace('+', 'A').Replace('/', 'B');
             Console.WriteLine("FIRST ADMIN: username admin1, password " + adminPassword + " (change it after logging in)");
         }
-        AddUser(db, "admin1", adminPassword, "admin", "Aerion Admin", "Operations");
-
-        // Demo staff and passengers are only created for local development.
-        if (isDevelopment) SeedDemoAccounts(db);
-        SeedFlights(db);
+        AddUser(db, "admin1", adminPassword, "admin", "Aerion Admin", "Administrator");
     }
 
-    private static void SeedDemoAccounts(Db db)
+    // A flight comes with one Seat row per seat of its aircraft, so the cabin map always matches the plane.
+    public static void AddFlight(Db db, int routeId, int aircraftId, int totalSeats, string flightNumber, DateTime dep, DateTime arr)
     {
-        AddUser(db, "staff1", "Staff@123", "staff", "Mariam Salah", "Check-in agent");
-        AddUser(db, "staff2", "Staff@123", "staff", "Omar Khaled", "Check-in agent");
-        var names = new[] { "Omar Hassan", "Nour El-Din", "Mariam Adel", "Youssef Khaled", "Salma Mostafa", "Karim Fathy", "Hana Samir", "Mahmoud Ali", "Laila Ibrahim", "Tamer Nabil" };
-        for (int i = 0; i < names.Length; i++)
-            AddPassenger(db, "passenger" + (i + 1), "Pass@123", names[i], "A" + (2000100 + i * 37), i == 0 ? 120 : 0);
-    }
-
-    private static void SeedFlights(Db db)
-    {
-        // Flights: every route, 4 departures spread over the next weeks.
-        var routeRows = db.Query("SELECT RouteID, DistanceKm FROM Route ORDER BY RouteID", r => (Id: r.Int("RouteID"), Km: r.Int("DistanceKm")));
-        var planes = db.Query("SELECT AircraftID, TotalSeats FROM Aircraft ORDER BY AircraftID", r => (Id: r.Int("AircraftID"), Seats: r.Int("TotalSeats")));
-        int number = 100;
-        foreach (var route in routeRows)
+        DbTransaction tx = db.BeginTransaction();
+        try
         {
-            for (int k = 0; k < 4; k++)
+            Dictionary<string, object?> psFlight = new Dictionary<string, object?>();
+            psFlight.Add("@n", flightNumber);
+            psFlight.Add("@d", dep);
+            psFlight.Add("@t", arr);
+            psFlight.Add("@r", routeId);
+            psFlight.Add("@a", aircraftId);
+            int id = Convert.ToInt32(tx.Scalar(
+                "INSERT INTO Flight (FlightNumber, DepartureDateTime, ArrivalDateTime, RouteID, AircraftID) OUTPUT INSERTED.FlightID VALUES (@n,@d,@t,@r,@a)",
+                psFlight));
+
+            foreach (SeatInfo seat in SeatLayout.SeatList(totalSeats))
             {
-                var plane = route.Km > 5000 ? planes[3 + (route.Id + k) % 2] : route.Km < 1000 ? planes[(route.Id + k) % 2] : planes[(route.Id + k) % 4];
-                var dep = DateTime.Today.AddDays(1 + k * 4 + route.Id % 3).AddHours(6 + (route.Id * 7 + k * 5) % 16);
-                var arr = dep.AddMinutes(route.Km / 800.0 * 60 + 40);
-                AddFlight(db, route.Id, plane.Id, plane.Seats, "AR" + (number++), dep, arr);
+                Dictionary<string, object?> psSeat = new Dictionary<string, object?>();
+                psSeat.Add("@f", id);
+                psSeat.Add("@s", seat.Number);
+                psSeat.Add("@c", seat.ClassName);
+                tx.Execute("INSERT INTO Seat (FlightID, SeatNumber, FareClassID) SELECT @f, @s, FareClassID FROM FareClass WHERE ClassName=@c", psSeat);
             }
+
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+        finally
+        {
+            tx.Close();
         }
     }
 
-    public static void AddFlight(Db db, int routeId, int aircraftId, int totalSeats, string flightNumber, DateTime dep, DateTime arr)
-    {
-        int flightId = db.InTransaction(tx =>
-        {
-            int id = Convert.ToInt32(tx.Scalar(
-                "INSERT INTO Flight (RouteID, AircraftID, FlightNumber, DepartureDateTime, ArrivalDateTime) OUTPUT INSERTED.FlightID VALUES (@r,@a,@n,@d,@t)",
-                ("@r", routeId), ("@a", aircraftId), ("@n", flightNumber), ("@d", dep), ("@t", arr)));
-            foreach (var (seat, cls) in SeatLayout.SeatList(totalSeats))
-                tx.Execute("INSERT INTO Seat (FlightID, SeatNumber, FareClassID) SELECT @f, @s, FareClassID FROM FareClass WHERE ClassName=@c",
-                    ("@f", id), ("@s", seat), ("@c", cls));
-            return id;
-        });
-    }
-
+    // Staff or admin: user account + person + employee. Returns the PersonID.
     public static int AddUser(Db db, string username, string password, string role, string name, string position)
     {
-        int uid = Convert.ToInt32(db.Scalar("INSERT INTO UserAccount (Username, PasswordHash, Role) OUTPUT INSERTED.UserID VALUES (@u,@p,@r)",
-            ("@u", username), ("@p", Security.Hash(password)), ("@r", role)));
-        db.Execute("INSERT INTO Employee (UserID, Name, Position) VALUES (@u,@n,@p)", ("@u", uid), ("@n", name), ("@p", position));
-        return uid;
+        DbTransaction tx = db.BeginTransaction();
+        try
+        {
+            Dictionary<string, object?> psUser = new Dictionary<string, object?>();
+            psUser.Add("@u", username);
+            psUser.Add("@p", Security.Hash(password));
+            psUser.Add("@r", role);
+            int uid = Convert.ToInt32(tx.Scalar("INSERT INTO UserAccount (Username, PasswordHash, Role) OUTPUT INSERTED.UserID VALUES (@u,@p,@r)", psUser));
+
+            Dictionary<string, object?> psPerson = new Dictionary<string, object?>();
+            psPerson.Add("@n", name);
+            psPerson.Add("@u", uid);
+            int pid = Convert.ToInt32(tx.Scalar("INSERT INTO Person (Name, UserID) OUTPUT INSERTED.PersonID VALUES (@n,@u)", psPerson));
+
+            Dictionary<string, object?> psEmployee = new Dictionary<string, object?>();
+            psEmployee.Add("@p", pid);
+            psEmployee.Add("@pos", position);
+            tx.Execute("INSERT INTO Employee (PersonID, Position) VALUES (@p,@pos)", psEmployee);
+
+            tx.Commit();
+            return pid;
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+        finally
+        {
+            tx.Close();
+        }
     }
 
-    public static int AddPassenger(Db db, string username, string password, string name, string passport, int miles)
+    // Sign up: user account + person + passenger + loyalty account. Returns the PersonID.
+    public static int AddPassenger(Db db, string username, string password, string name, string passport, string? contact)
     {
-        int uid = Convert.ToInt32(db.Scalar("INSERT INTO UserAccount (Username, PasswordHash, Role) OUTPUT INSERTED.UserID VALUES (@u,@p,'passenger')",
-            ("@u", username), ("@p", Security.Hash(password))));
-        return AddPassengerProfile(db, uid, name, passport, miles);
+        DbTransaction tx = db.BeginTransaction();
+        try
+        {
+            Dictionary<string, object?> psUser = new Dictionary<string, object?>();
+            psUser.Add("@u", username);
+            psUser.Add("@p", Security.Hash(password));
+            int uid = Convert.ToInt32(tx.Scalar("INSERT INTO UserAccount (Username, PasswordHash, Role) OUTPUT INSERTED.UserID VALUES (@u,@p,'passenger')", psUser));
+
+            Dictionary<string, object?> psPerson = new Dictionary<string, object?>();
+            psPerson.Add("@n", name);
+            psPerson.Add("@pp", passport);
+            psPerson.Add("@c", contact);
+            psPerson.Add("@u", uid);
+            int pid = Convert.ToInt32(tx.Scalar("INSERT INTO Person (Name, Passport, Contact, UserID) OUTPUT INSERTED.PersonID VALUES (@n,@pp,@c,@u)", psPerson));
+
+            Dictionary<string, object?> psPassenger = new Dictionary<string, object?>();
+            psPassenger.Add("@p", pid);
+            tx.Execute("INSERT INTO Passenger (PersonID) VALUES (@p)", psPassenger);
+            tx.Execute("INSERT INTO LoyaltyAccount (PassengerID, MilesBalance) VALUES (@p,0)", psPassenger);
+
+            tx.Commit();
+            return pid;
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+        finally
+        {
+            tx.Close();
+        }
     }
 
-    // Passenger row and loyalty account for an existing login (also used by staff who fly).
-    public static int AddPassengerProfile(Db db, int userId, string name, string passport, int miles = 0)
+    // Staff or admin who wants to fly: the person already exists, so only the passport and the passenger rows are added.
+    public static void AddPassengerProfile(Db db, int personId, string passport, string? contact)
     {
-        int pid = Convert.ToInt32(db.Scalar("INSERT INTO Passenger (UserID, Name, PassportNumber) OUTPUT INSERTED.PassengerID VALUES (@u,@n,@p)",
-            ("@u", userId), ("@n", name), ("@p", passport)));
-        db.Execute("INSERT INTO LoyaltyAccount (PassengerID, MilesBalance) VALUES (@p,@m)", ("@p", pid), ("@m", miles));
-        return pid;
+        DbTransaction tx = db.BeginTransaction();
+        try
+        {
+            Dictionary<string, object?> psPerson = new Dictionary<string, object?>();
+            psPerson.Add("@pp", passport);
+            psPerson.Add("@c", contact);
+            psPerson.Add("@p", personId);
+            tx.Execute("UPDATE Person SET Passport = @pp, Contact = COALESCE(@c, Contact) WHERE PersonID = @p", psPerson);
+
+            Dictionary<string, object?> psPassenger = new Dictionary<string, object?>();
+            psPassenger.Add("@p", personId);
+            tx.Execute("INSERT INTO Passenger (PersonID) VALUES (@p)", psPassenger);
+            tx.Execute("INSERT INTO LoyaltyAccount (PassengerID, MilesBalance) VALUES (@p,0)", psPassenger);
+
+            tx.Commit();
+        }
+        catch
+        {
+            tx.Rollback();
+            throw;
+        }
+        finally
+        {
+            tx.Close();
+        }
     }
 }

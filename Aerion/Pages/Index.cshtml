@@ -62,7 +62,7 @@
 {
     <section class="strip">
         <span class="strip-title">Airports in the network</span>
-        @foreach (var a in Model.Airports.Take(10)) { <span>@a.Code</span> }
+        @for (int i = 0; i < Model.Airports.Count && i < 10; i++) { <span>@Model.Airports[i].Code</span> }
     </section>
 }
 

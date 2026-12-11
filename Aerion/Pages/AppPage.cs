@@ -24,14 +24,25 @@ public abstract class AppPage : PageModel
     // Passenger pages need a passenger profile. Passengers always have one, employees add it once.
     protected virtual bool RequiresPassengerProfile => false;
 
+    private bool HasAllowedRole(string role)
+    {
+        for (int i = 0; i < AllowedRoles.Length; i++)
+        {
+            if (AllowedRoles[i] == role) return true;
+        }
+        return false;
+    }
+
     public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
     {
-        if (AllowedRoles.Length > 0 && (Role == null || !AllowedRoles.Contains(Role)))
+        if (AllowedRoles.Length > 0 && (Role == null || !HasAllowedRole(Role)))
         {
             if (Role == null)
             {
                 string next = Request.Path + Request.QueryString;
-                context.Result = RedirectToPage("/Login", new { next });
+                RouteValueDictionary route = new RouteValueDictionary();
+                route.Add("next", next);
+                context.Result = RedirectToPage("/Login", route);
             }
             else
             {

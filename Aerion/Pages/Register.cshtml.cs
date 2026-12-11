@@ -18,14 +18,27 @@ public class RegisterModel : AppPage
 
     public IActionResult OnPost()
     {
+        string name = (Name ?? "").Trim();
+        string username = Username ?? "";
+        string passport = (Passport ?? "").ToUpper();
         string? error = null;
-        if (string.IsNullOrWhiteSpace(Name) || Name.Length > 100) error = "Enter your full name.";
-        else if (!Regex.IsMatch(Username ?? "", "^[A-Za-z0-9_.-]{3,50}$")) error = "Username: 3-50 letters, digits, dot, dash or underscore.";
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 100) error = "Enter your full name.";
+        else if (!Regex.IsMatch(username, "^[A-Za-z0-9_.-]{3,50}$")) error = "Username: 3-50 letters, digits, dot, dash or underscore.";
         else if (Password.Length < 8) error = "Password must be at least 8 characters.";
         else if (Password != Confirm) error = "Passwords do not match.";
-        else if (!Regex.IsMatch((Passport ?? "").ToUpper(), "^[A-Z0-9]{5,20}$")) error = "Enter a valid passport number.";
-        else if (Db.Int("SELECT COUNT(*) FROM UserAccount WHERE Username = @u", ("@u", Username)) > 0) error = "Username already exists.";
-        else if (Db.Int("SELECT COUNT(*) FROM Passenger WHERE PassportNumber = @p", ("@p", Passport.ToUpper())) > 0) error = "That passport number is already registered.";
+        else if (!Regex.IsMatch(passport, "^[A-Z0-9]{5,20}$")) error = "Enter a valid passport number.";
+        else
+        {
+            Dictionary<string, object?> psUser = new Dictionary<string, object?>();
+            psUser.Add("@u", username);
+            if (Db.Int("SELECT COUNT(*) FROM UserAccount WHERE Username = @u", psUser) > 0) error = "Username already exists.";
+        }
+        if (error == null)
+        {
+            Dictionary<string, object?> psPassport = new Dictionary<string, object?>();
+            psPassport.Add("@p", passport);
+            if (Db.Int("SELECT COUNT(*) FROM Person WHERE Passport = @p", psPassport) > 0) error = "That passport number is already registered.";
+        }
 
         if (error != null)
         {
@@ -33,16 +46,17 @@ public class RegisterModel : AppPage
             return Page();
         }
 
-        int pid = Seeder.AddPassenger(Db, Username, Password, Name.Trim(), Passport.ToUpper(), 0);
-        if (!string.IsNullOrWhiteSpace(Contact))
-            Db.Execute("UPDATE Passenger SET Contact = @c WHERE PassengerID = @p", ("@c", Contact), ("@p", pid));
+        int pid = Seeder.AddPassenger(Db, username, Password, name, passport,
+            string.IsNullOrWhiteSpace(Contact) ? null : Contact.Trim());
 
-        int uid = Db.Int("SELECT UserID FROM Passenger WHERE PassengerID = @p", ("@p", pid));
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@p", pid);
+        int uid = Db.Int("SELECT UserID FROM Person WHERE PersonID = @p", ps);
         HttpContext.Session.Clear();
         HttpContext.Session.SetInt32("uid", uid);
         HttpContext.Session.SetString("role", "passenger");
         HttpContext.Session.SetInt32("pid", pid);
-        HttpContext.Session.SetString("name", Name.Trim());
+        HttpContext.Session.SetString("name", name);
         Ok("Account created. Welcome aboard.");
         if (!string.IsNullOrEmpty(Next) && Url.IsLocalUrl(Next)) return LocalRedirect(Next);
         return RedirectToPage("/MyBookings");

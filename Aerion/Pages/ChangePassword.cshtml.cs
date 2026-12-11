@@ -14,13 +14,18 @@ public class ChangePasswordModel : AppPage
 
     public IActionResult OnPost()
     {
-        string? hash = Db.Scalar("SELECT PasswordHash FROM UserAccount WHERE UserID = @u", ("@u", UserId)) as string;
+        Dictionary<string, object?> ps = new Dictionary<string, object?>();
+        ps.Add("@u", UserId);
+        string? hash = Db.Scalar("SELECT PasswordHash FROM UserAccount WHERE UserID = @u", ps) as string;
         if (hash == null || !Security.Verify(Current, hash)) Err("Current password is wrong.");
         else if (NewPassword.Length < 8) Err("New password must be at least 8 characters.");
         else if (NewPassword != Confirm) Err("New passwords do not match.");
         else
         {
-            Db.Execute("UPDATE UserAccount SET PasswordHash = @h WHERE UserID = @u", ("@h", Security.Hash(NewPassword)), ("@u", UserId));
+            Dictionary<string, object?> psUpdate = new Dictionary<string, object?>();
+            psUpdate.Add("@h", Security.Hash(NewPassword));
+            psUpdate.Add("@u", UserId);
+            Db.Execute("UPDATE UserAccount SET PasswordHash = @h WHERE UserID = @u", psUpdate);
             Ok("Password changed.");
             return RedirectToPage();
         }

@@ -7,7 +7,7 @@ CSAI 202 database project. ASP.NET Core Razor Pages, C# and SQL Server through A
 ## Users
 - **Passenger**: sign up, log in, change password, search flights, pick a seat on the cabin map, pay, see and cancel bookings, change seat, see miles, track bags and report a lost bag.
 - **Staff**: find a booking by number or name, book at the counter for a passenger, check in, move a seat, register bags and mark them delayed or lost, set flight status, passenger list.
-- **Staff and admin as passengers**: they add their passport once (same login) and then get the passenger pages too, with a 10% staff discount that adds to the miles discount. A passenger account can never become an employee (SQL Server triggers in `Database/schema.sql`).
+- **Staff and admin as passengers**: they add their passport once (same login) and then get the passenger pages too, with a 10% staff discount that adds to the miles discount.
 - **Admin**: create staff and admin accounts, add or edit flights, routes, airports, aircraft, assign crew, set miles per class, booking history, reports (revenue by route, how full each flight is).
 
 Loyalty: every 40 miles gives 10% off (up to 30%). Business seats earn double miles and cost 2.8x the economy fare.
@@ -19,11 +19,12 @@ The editable version is `docs/er-diagram.drawio` (open in draw.io).
 
 ## Run it
 1. Install the .NET 8 SDK and SQL Server (LocalDB comes with Visual Studio).
-2. Run `Database/schema.sql` in SSMS. It creates the `AerionAirline` database and all tables.
-3. Check the connection string in `Aerion/appsettings.json`.
-4. From the `Aerion` folder run `dotnet run`. On the first run the app fills the empty database with demo airports, routes, aircraft, crew, flights and seats.
+2. In SSMS run `Database/01_AirlineDB_Create.sql`, then `Database/02_AirlineDB_Data.sql`. They create `AirlineDB`, its 18 tables, the keys and constraints, and the demo rows (40 people, 36 flights, 8241 seats). The create script does not drop an existing database, so use a clean SQL Server instance. With `sqlcmd` add `-I`: the filtered indexes need `QUOTED_IDENTIFIER ON`.
+3. `Database/03_AirlineDB_Queries.sql` has every query the app runs, numbered Q01 to Q64. It is reference only; the app sends the same statements through ADO.NET.
+4. Check the connection string in `Aerion/appsettings.json`.
+5. From the `Aerion` folder run `dotnet run`.
 
-Demo accounts (created on the first run): `admin1` gets the password from `Seed:AdminPassword` in appsettings or, if it is empty, a random one printed in the console on the first run. In Development only, demo accounts `staff1 / Staff@123` and `passenger1 / Pass@123` (120 miles) are also created.
+Demo accounts from the data script: `admin1 / Admin@2026`, `staff1 / Staff@123`, `passenger1 / Pass@123`.
 
 ## Notes
 - All database access goes through the `Db` class (parameterised ADO.NET commands).
@@ -33,3 +34,8 @@ Demo accounts (created on the first run): `admin1` gets the password from `Seed:
 
 ## Supabase copy
 The course stack is SQL Server, which Supabase does not run. A separate Supabase project (`Aerion-CSharp-DB`, its own database, not shared with any other repo) holds a PostgreSQL copy of the same tables and demo data so the data can be browsed online. The app itself still connects to SQL Server. Row level security is on for every table and no public policies exist.
+
+## Branches
+- `main` the full working project.
+- `Phase1`, `Phase2`, `Phase3`, `Phase4` only the files submitted for that phase.
+- `Extras` reports, screenshots, demo video script, old submission zips and the database backup.

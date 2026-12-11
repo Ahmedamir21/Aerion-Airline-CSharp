@@ -17,6 +17,13 @@
     </table>
 </div>
 <div class="section-panel">
+    <h2>Top 5 routes</h2>
+    <table>
+        <thead><tr><th>Route</th><th>Tickets sold</th></tr></thead>
+        <tbody>@foreach (var r in Model.TopRoutes) { <tr><td>@r.Route</td><td>@r.Sold</td></tr> }</tbody>
+    </table>
+</div>
+<div class="section-panel">
     <h2>How full each flight is</h2>
     <table>
         <thead><tr><th>Flight</th><th>Route</th><th>Departs</th><th>Seats</th><th>Full</th></tr></thead>
