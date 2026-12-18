@@ -6,6 +6,19 @@ CSAI 202 database project, Team 112. ASP.NET Core Razor Pages, C# and SQL Server
 
 **Stack:** .NET 8, ASP.NET Core Razor Pages, ADO.NET (`Microsoft.Data.SqlClient`), SQL Server (LocalDB by default).
 
+## Team 112
+Zewail City of Science, Technology and Innovation, School of Computational Sciences and Artificial Intelligence
+CSAI 202 Introduction to Database Systems, Fall 2026. Project: Aerion Airline Management System, Phase 5 (final web application).
+
+| Name | ID |
+|---|---|
+| Ahmed Amir Ibrahim (team leader) | 202507440 |
+| Badr Mostafa | 202507541 |
+| Youssef Mahmoud Essmat | 202506278 |
+| Philopateer Victor | 202509259 |
+
+Contact: database.project112@gmail.com. December 2026.
+
 ## Contents
 | Path | What it is |
 |---|---|
