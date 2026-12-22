@@ -20,3 +20,13 @@ The backup contains the same 18 tables and demo rows as `Database/02_AirlineDB_D
 In SSMS: right-click **Databases > Restore Database...**, choose **Device**, select `CSAI202_F26_T112_AirlineDB.bak`, open the **Files** page, point both rows to a folder on your machine, and click **OK**.
 
 On a different machine the scripts on `Phase4` are the safer option, because they do not depend on file paths.
+
+## Workload distribution
+Each member covers the database, the C# logic and the pages for their part.
+
+| Member | Tasks |
+|---|---|
+| Ahmed Amir Ibrahim | Accounts and login, database schema, putting the project together |
+| Badr Mostafa | Passenger: flight search, booking, payment, loyalty miles |
+| Youssef Mahmoud Essmat | Staff: check-in, baggage, flight status |
+| Philopateer Victor | Admin: flights, aircraft, crew, reports |
