@@ -17,15 +17,14 @@ CSAI 202 Introduction to Database Systems, Fall 2026. Project: Aerion Airline Ma
 | Youssef Mahmoud Essmat | 202506278 |
 | Philopateer Victor | 202509259 |
 
-### Workload distribution
-Each member covers the database, the C# logic and the pages for their part.
+## Who did what
 
-| Member | Tasks |
+| Member | Phase 5: Application |
 |---|---|
-| Ahmed Amir Ibrahim | Accounts and login, database schema, putting the project together |
-| Badr Mostafa | Passenger: flight search, booking, payment, loyalty miles |
-| Youssef Mahmoud Essmat | Staff: check-in, baggage, flight status |
-| Philopateer Victor | Admin: flights, aircraft, crew, reports |
+| Ahmed Amir Ibrahim | Login and accounts, connecting the project |
+| Badr Mostafa | Passenger pages |
+| Youssef Mahmoud Essmat | Staff pages |
+| Philopateer Victor | Admin pages and reports |
 
 Contact: database.project112@gmail.com. December 2026.
 
