@@ -17,12 +17,11 @@ sqlcmd -S "(localdb)\MSSQLLocalDB" -d AirlineDB -I -b -i "02_AirlineDB_Data.sql"
 
 The full application and the complete instructions are on `main` and `Phase5`. See the [main README](https://github.com/Ahmedamir21/Aerion-Airline-CSharp/blob/main/README.md).
 
-## Workload distribution
-Each member covers the database, the C# logic and the pages for their part.
+## Who did what
 
-| Member | Tasks |
+| Member | Phase 4: Database |
 |---|---|
-| Ahmed Amir Ibrahim | Accounts and login, database schema, putting the project together |
-| Badr Mostafa | Passenger: flight search, booking, payment, loyalty miles |
-| Youssef Mahmoud Essmat | Staff: check-in, baggage, flight status |
-| Philopateer Victor | Admin: flights, aircraft, crew, reports |
+| Ahmed Amir Ibrahim | Create script, putting the files together |
+| Badr Mostafa | Passenger data and queries |
+| Youssef Mahmoud Essmat | Staff data and queries |
+| Philopateer Victor | Admin data and queries |
