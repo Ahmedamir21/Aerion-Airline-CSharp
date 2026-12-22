@@ -10,12 +10,11 @@ This branch holds only the Phase 3 submission:
 
 The scripts used by the final application are on `Phase4` and `main`. See the [main README](https://github.com/Ahmedamir21/Aerion-Airline-CSharp/blob/main/README.md) for the full setup and run commands.
 
-## Workload distribution
-Each member covers the database, the C# logic and the pages for their part.
+## Who did what
 
-| Member | Tasks |
+| Member | Phase 3: Database design |
 |---|---|
-| Ahmed Amir Ibrahim | Accounts and login, database schema, putting the project together |
-| Badr Mostafa | Passenger: flight search, booking, payment, loyalty miles |
-| Youssef Mahmoud Essmat | Staff: check-in, baggage, flight status |
-| Philopateer Victor | Admin: flights, aircraft, crew, reports |
+| Ahmed Amir Ibrahim | Final ER diagram and mapping it to the schema |
+| Badr Mostafa | Passenger tables |
+| Youssef Mahmoud Essmat | Staff tables |
+| Philopateer Victor | Admin tables |
