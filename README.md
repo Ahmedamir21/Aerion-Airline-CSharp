@@ -17,52 +17,9 @@ CSAI 202 Introduction to Database Systems, Fall 2026. Project: Aerion Airline Ma
 | Youssef Mahmoud Essmat | 202506278 |
 | Philopateer Victor | 202509259 |
 
-### Who did what
+### Workload
 
-**Phase 1: Proposal**
-
-| Member | Tasks |
-|---|---|
-| Ahmed Amir Ibrahim | Put the proposal together and submitted it, airline idea |
-| Badr Mostafa | Passenger functions |
-| Youssef Mahmoud Essmat | Staff functions |
-| Philopateer Victor | Admin functions |
-
-**Phase 2: Initial ER diagram**
-
-| Member | Tasks |
-|---|---|
-| Ahmed Amir Ibrahim | Accounts, putting the diagram together |
-| Badr Mostafa | Booking, payment and loyalty miles |
-| Youssef Mahmoud Essmat | Baggage and check-in |
-| Philopateer Victor | Flights, aircraft and crew |
-
-**Phase 3: Database design**
-
-| Member | Tasks |
-|---|---|
-| Ahmed Amir Ibrahim | Final ER diagram and mapping it to the schema |
-| Badr Mostafa | Passenger tables |
-| Youssef Mahmoud Essmat | Staff tables |
-| Philopateer Victor | Admin tables |
-
-**Phase 4: Database**
-
-| Member | Tasks |
-|---|---|
-| Ahmed Amir Ibrahim | Create script, putting the files together |
-| Badr Mostafa | Passenger data and queries |
-| Youssef Mahmoud Essmat | Staff data and queries |
-| Philopateer Victor | Admin data and queries |
-
-**Phase 5: Application**
-
-| Member | Tasks |
-|---|---|
-| Ahmed Amir Ibrahim | Login and accounts, connecting the project |
-| Badr Mostafa | Passenger pages |
-| Youssef Mahmoud Essmat | Staff pages |
-| Philopateer Victor | Admin pages and reports |
+Who did what in each phase: see [Workload.pdf](Workload.pdf).
 
 Contact: database.project112@gmail.com. December 2026.
 
