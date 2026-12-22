@@ -10,11 +10,6 @@ This branch holds only the Phase 3 submission:
 
 The scripts used by the final application are on `Phase4` and `main`. See the [main README](https://github.com/Ahmedamir21/Aerion-Airline-CSharp/blob/main/README.md) for the full setup and run commands.
 
-## Who did what
+## Workload
 
-| Member | Phase 3: Database design |
-|---|---|
-| Ahmed Amir Ibrahim | Final ER diagram and mapping it to the schema |
-| Badr Mostafa | Passenger tables |
-| Youssef Mahmoud Essmat | Staff tables |
-| Philopateer Victor | Admin tables |
+Who did what in this phase: see [Workload_Phase3.pdf](Workload_Phase3.pdf).
