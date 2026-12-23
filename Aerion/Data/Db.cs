@@ -71,12 +71,6 @@ public class Db
         }
     }
 
-    // Starts a transaction: every statement is saved together, or none of them.
-    public DbTransaction BeginTransaction()
-    {
-        return new DbTransaction(_cs);
-    }
-
     public static void AddParameters(SqlCommand cmd, Dictionary<string, object?>? parameters)
     {
         if (parameters == null) return;
@@ -85,71 +79,5 @@ public class Db
             object value = parameters[name] ?? DBNull.Value;
             cmd.Parameters.AddWithValue(name, value);
         }
-    }
-}
-
-// One open connection with a transaction, so several statements can run as one unit.
-public class DbTransaction
-{
-    private readonly SqlConnection _con;
-    private readonly SqlTransaction _tran;
-    private bool _finished;
-
-    public DbTransaction(string connectionString)
-    {
-        _con = new SqlConnection(connectionString);
-        _con.Open();
-        _tran = _con.BeginTransaction();
-    }
-
-    public DataTable Select(string sql, Dictionary<string, object?>? parameters = null)
-    {
-        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
-        {
-            Db.AddParameters(cmd, parameters);
-            using (SqlDataReader reader = cmd.ExecuteReader())
-            {
-                DataTable table = new DataTable();
-                table.Load(reader);
-                return table;
-            }
-        }
-    }
-
-    public object? Scalar(string sql, Dictionary<string, object?>? parameters = null)
-    {
-        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
-        {
-            Db.AddParameters(cmd, parameters);
-            return cmd.ExecuteScalar();
-        }
-    }
-
-    public int Execute(string sql, Dictionary<string, object?>? parameters = null)
-    {
-        using (SqlCommand cmd = new SqlCommand(sql, _con, _tran))
-        {
-            Db.AddParameters(cmd, parameters);
-            return cmd.ExecuteNonQuery();
-        }
-    }
-
-    public void Commit()
-    {
-        _tran.Commit();
-        _finished = true;
-    }
-
-    public void Rollback()
-    {
-        if (_finished) return;
-        _tran.Rollback();
-        _finished = true;
-    }
-
-    public void Close()
-    {
-        _tran.Dispose();
-        _con.Dispose();
     }
 }

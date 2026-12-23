@@ -24,7 +24,6 @@ CREATE TABLE Person (
     Contact  NVARCHAR(200) NULL,
     UserID   INT NOT NULL UNIQUE REFERENCES UserAccount(UserID)
 );
-CREATE UNIQUE INDEX UX_Person_Passport ON Person(Passport) WHERE Passport IS NOT NULL;
 
 -- 3  Sub-entity (staff or admin)
 CREATE TABLE Employee (
@@ -125,8 +124,6 @@ CREATE TABLE Ticket (
     SeatNumber NVARCHAR(5) NOT NULL,
     FOREIGN KEY (FlightID, SeatNumber) REFERENCES Seat(FlightID, SeatNumber)
 );
--- A seat is held by at most one active ticket (a cancelled ticket frees its seat)
-CREATE UNIQUE INDEX UX_Ticket_ActiveSeat ON Ticket(FlightID, SeatNumber) WHERE Status <> 'cancelled';
 
 -- 15  A refund is stored as a negative payment
 CREATE TABLE Payment (

@@ -56,20 +56,20 @@ Run the two scripts in order. `01` creates the database and the 18 tables; `02` 
 
 **sqlcmd** (from the repository root):
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -I -b -i "Database\01_AirlineDB_Create.sql"
-sqlcmd -S "(localdb)\MSSQLLocalDB" -d AirlineDB -I -b -i "Database\02_AirlineDB_Data.sql"
+sqlcmd -S "(localdb)\MSSQLLocalDB" -b -i "Database\01_AirlineDB_Create.sql"
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d AirlineDB -b -i "Database\02_AirlineDB_Data.sql"
 ```
 
-`-I` is required because the filtered unique indexes need `QUOTED_IDENTIFIER ON`. `-b` stops on the first error.
+`-b` stops on the first error.
 
 Check that it worked (expect `18` tables and `36` flights):
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -d AirlineDB -I -Q "SELECT COUNT(*) AS Tables FROM sys.tables; SELECT COUNT(*) AS Flights FROM Flight;"
+sqlcmd -S "(localdb)\MSSQLLocalDB" -d AirlineDB -Q "SELECT COUNT(*) AS Tables FROM sys.tables; SELECT COUNT(*) AS Flights FROM Flight;"
 ```
 
 The create script does not drop an existing database. If `AirlineDB` already exists and has tables, drop it first and rerun step 2:
 ```powershell
-sqlcmd -S "(localdb)\MSSQLLocalDB" -I -Q "IF DB_ID('AirlineDB') IS NOT NULL BEGIN ALTER DATABASE AirlineDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE AirlineDB; END"
+sqlcmd -S "(localdb)\MSSQLLocalDB" -Q "IF DB_ID('AirlineDB') IS NOT NULL BEGIN ALTER DATABASE AirlineDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE AirlineDB; END"
 ```
 
 `Database/03_AirlineDB_Queries.sql` is reference only. The app sends the same statements through ADO.NET, so you do not need to run that file.
@@ -101,7 +101,6 @@ Open <http://localhost:5080>. Without `--urls`, Kestrel uses <http://localhost:5
 | Problem | Fix |
 |---|---|
 | `Cannot open database "AirlineDB"` | step 2 did not run or failed; run it again |
-| Filtered index error / `QUOTED_IDENTIFIER` | add `-I` to sqlcmd, or run the scripts in SSMS |
 | `There is already an object named ...` | the database is not empty; drop it (step 2) and rerun |
 | `dotnet` is not recognized | install the .NET 8 SDK and reopen the terminal |
 | `Failed to bind to address ... address already in use` | pick another port, for example `--urls http://localhost:5081` |
@@ -132,7 +131,7 @@ The editable version is `docs/er-diagram.drawio` (open in draw.io).
 ## Notes
 - All database access goes through the `Db` class (parameterised ADO.NET commands).
 - Passwords are stored as PBKDF2 hashes, never as text.
-- A booking runs in one SQL transaction. A filtered unique index (`UX_Ticket_ActiveSeat`) rejects a second active ticket on the same seat, so a double booking rolls back and the user is asked to try again.
+- A seat shows as taken while it has a ticket that is not cancelled, so a cancelled booking frees it again.
 - Pages check the role in `AppPage`; a passenger cannot open staff or admin pages.
 
 ## Supabase copy
