@@ -47,8 +47,6 @@ public class SearchModel : AppPage
         // Normalize the optional origin and destination filters.
         string o = (Origin ?? "").Trim().ToUpper();
         string d = (Destination ?? "").Trim().ToUpper();
-        // Skip the search when both filters are empty.
-        if (o == "" && d == "") return;
         // Reject a search where origin and destination are the same airport.
         if (o != "" && o == d)
         {
