@@ -357,7 +357,7 @@ SET IDENTITY_INSERT Aircraft OFF;
 GO
 -- Insert explicit IDs for Flight so seats, tickets, and crew assignments can reference them.
 SET IDENTITY_INSERT Flight ON;
--- Flight: 36 flights from 3 Nov to 24 Dec 2026 (32 on time, 3 delayed, 1 cancelled).
+-- Flight: 36 flights on the 3 Nov-24 Dec pattern (32 on time, 3 delayed, 1 cancelled), shifted to start tomorrow at the end of this script.
 INSERT INTO Flight (FlightID, FlightNumber, DepartureDateTime, ArrivalDateTime, Status, RouteID, AircraftID) VALUES
 (1, 'AR100', '2026-11-03T07:30:00', '2026-11-03T08:37:00', 'delayed', 3, 2),
 (2, 'AR101', '2026-11-07T12:00:00', '2026-11-07T15:37:00', 'on time', 16, 1),
@@ -9256,6 +9256,16 @@ INSERT INTO CrewAssignment (CrewID, FlightID) VALUES
 (7, 36),
 (16, 36),
 (9, 36);
+GO
+-- Keep the demo search usable: shift all flights so the first one departs tomorrow relative to when this script runs.
+DECLARE @scheduleShiftDays INT = DATEDIFF(day, CAST('2026-11-03' AS DATE), DATEADD(day, 1, CAST(SYSDATETIME() AS DATE)));
+-- Apply the same day offset to every departure and arrival time.
+IF @scheduleShiftDays <> 0
+BEGIN
+    UPDATE Flight
+    SET DepartureDateTime = DATEADD(day, @scheduleShiftDays, DepartureDateTime),
+        ArrivalDateTime = DATEADD(day, @scheduleShiftDays, ArrivalDateTime);
+END
 GO
 -- Row count of every table
 -- Final check: row count of each of the 18 tables.
