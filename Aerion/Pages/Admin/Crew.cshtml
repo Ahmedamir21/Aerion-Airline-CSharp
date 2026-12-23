@@ -1,22 +1,33 @@
 @page
 @model Aerion.Pages.Admin.CrewModel
+@* Sets the page title for crew assignment. *@
 @{ ViewData["Title"] = "Crew"; }
+@* Crew assignment panel for adding and removing flight crew. *@
 <div class="section-panel">
     <h2><i class="fas fa-people-group"></i> Crew assignment</h2>
+    @* Flight picker form for loading a flight's crew lists. *@
     <form method="get" class="toolbar">
+        @* Dropdown listing the flights that can be opened. *@
         <div class="form-group">
             <label for="flightId">Flight</label>
             <select id="flightId" name="flightId">@foreach (var f in Model.Flights) { <option value="@f.Id" selected="@(Model.FlightId == f.Id)">@f.Text</option> }</select>
         </div>
+        @* Submits the selected flight to show its crew. *@
         <button type="submit" class="btn-primary">Open</button>
     </form>
+    @* Crew assignment controls shown once a flight is selected. *@
     @if (Model.FlightId != null)
     {
+        // Heading for crew already assigned to this flight.
         <h3>On this flight</h3>
+        // List of crew currently assigned to the selected flight.
         <ul>
+            @* Renders one row per assigned crew member. *@
             @foreach (var c in Model.Assigned)
             {
+                // Assigned crew member entry with name and role.
                 <li>@c.Name (@c.Role)
+                    @* Form to remove this crew member from the flight. *@
                     <form method="post" asp-page-handler="Remove" class="inline-form">
                         <input type="hidden" name="flightId" value="@Model.FlightId" /><input type="hidden" name="crewId" value="@c.Id" />
                         <button type="submit" class="btn-small btn-danger">Remove</button>
@@ -24,11 +35,16 @@
                 </li>
             }
         </ul>
+        // Heading for crew available to assign.
         <h3>Available</h3>
+        // List of crew not yet assigned to the selected flight.
         <ul>
+            @* Renders one row per available crew member. *@
             @foreach (var c in Model.Available)
             {
+                // Available crew member entry with name and role.
                 <li>@c.Name (@c.Role)
+                    @* Form to assign this crew member to the flight. *@
                     <form method="post" asp-page-handler="Add" class="inline-form">
                         <input type="hidden" name="flightId" value="@Model.FlightId" /><input type="hidden" name="crewId" value="@c.Id" />
                         <button type="submit" class="btn-small">Assign</button>

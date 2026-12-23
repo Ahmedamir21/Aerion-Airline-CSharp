@@ -1,35 +1,48 @@
 @page "{id:int}"
 @model BookModel
 @{
+    // Sets the page title for the seat selection screen.
     ViewData["Title"] = "Select seats";
+    // Counts every seat in every cabin to show flight capacity.
     int totalSeats = 0;
+    // Iterates cabins to count their seats.
     foreach (var cabin in Model.Cabins)
     {
+        // Iterates each row in the cabin.
         foreach (var row in cabin.Rows)
         {
+            // Adds the seat count of each seat group in the row.
             foreach (var group in row.Groups) totalSeats += group.Count;
         }
     }
+    // Free seats are the total capacity minus already taken seats.
     int freeSeats = totalSeats - Model.Taken.Count;
+    // Formats a fare value without decimal places for compact labels.
     string Price(decimal value)
     {
         return value.ToString("N0");
     }
 }
+@* Seat selection page with flight details, aircraft map, and booking summary. *@
 <div class="seat-page">
+    @* Header section with flight details and fare class shortcuts. *@
     <div class="seat-head">
+        @* Flight number, route, departure time, aircraft, and free seat count. *@
         <div>
             <h2><i class="fas fa-plane"></i> Select Seats</h2>
             <p class="muted">@Model.FlightNumber &middot; @Model.RouteText &middot; @Model.Dep.ToString("ddd dd MMM yyyy, HH:mm")</p>
             <p class="muted">@Model.Model &middot; @freeSeats of @totalSeats seats available</p>
         </div>
+        @* Fare class buttons that scroll the seat map to the matching cabin. *@
         <div class="fare-cards">
             <button type="button" class="fare-card biz" data-focus="business"><span>Business</span><strong>$@Price(Model.Business)</strong><small>per seat</small></button>
             <button type="button" class="fare-card eco" data-focus="economy"><span>Economy</span><strong>$@Price(Model.Economy)</strong><small>per seat</small></button>
         </div>
     </div>
+    @* Summary line with the exact price per seat for each cabin. *@
     <p class="muted price-line">Estimated price per seat: Business $@Model.Business.ToString("N2") &middot; Economy $@Model.Economy.ToString("N2")</p>
 
+    @* Legend explaining the seat states and cabin colors. *@
     <div class="seat-legend">
         <span><i class="seat free biz"></i> Business</span>
         <span><i class="seat free eco"></i> Economy</span>
@@ -37,40 +50,58 @@
         <span><i class="seat taken"></i> Taken</span>
     </div>
 
+    @* Two-column layout with the aircraft seat map and the booking summary. *@
     <div class="seat-layout">
+        @* Visual aircraft cabin map with selectable seat buttons. *@
         <div class="plane" id="plane">
+            @* Decorative nose of the aircraft. *@
             <div class="plane-nose" aria-hidden="true"></div>
+            @* Renders each cabin section from business through economy. *@
             @foreach (var cabin in Model.Cabins)
             {
+                // Skips cabins that have no rows to display.
                 if (cabin.Rows.Count == 0) { continue; }
+                // Flags business cabins for special styling and pricing.
                 bool business = cabin.Name == "Business";
+                // Builds the lowercase cabin key used by the markup and script.
                 string cabinKey = cabin.Name.ToLower();
+                // Chooses the per-seat price for this cabin.
                 decimal price = business ? Model.Business : Model.Economy;
+                // Adds a visual divider before the economy cabin starts.
                 if (!business)
                 {
                     <div class="cabin-divider"><span>Economy cabin starts here &middot; standard legroom</span></div>
                 }
+                // Marks the start of this cabin section in the seat map.
                 <section class="cabin @cabinKey" data-cabin="@cabinKey">
+                    @* Cabin title showing the class name and its perks. *@
                     <header class="cabin-title">
+                        @* Shows the business or economy label for this cabin. *@
                         @if (business) { <text><i class="fas fa-crown"></i> Business class <em>wide seats, extra legroom, 2x miles</em></text> }
                         else { <text><i class="fas fa-chair"></i> Economy class <em>standard seat</em></text> }
                     </header>
+                    @* Column headers with seat letters for each seat group in a row. *@
                     <div class="seat-row letters">
                         <span class="row-no"></span>
+                        @* Renders one letter group from the first row of the cabin. *@
                         @foreach (var group in cabin.Rows[0].Groups)
                         {
                             <div class="grp">@foreach (var seat in group) { <span class="letter">@seat[seat.Length - 1]</span> }</div>
                         }
                     </div>
+                    @* Renders every seat row in this cabin. *@
                     @foreach (var row in cabin.Rows)
                     {
                         <div class="seat-row@(Model.IsExitRow(row.Number) ? " exit" : "")">
                             <span class="row-no">@row.Number</span>
+                            @* Renders each group of seats within the row. *@
                             @foreach (var group in row.Groups)
                             {
                                 <div class="grp">
+                                    @* Renders one button per seat in the group. *@
                                     @foreach (var seat in group)
                                     {
+                                        // Checks whether the seat is already taken.
                                         bool taken = Model.IsSeatTaken(seat);
                                         <button type="button" class="seat @(business ? "biz" : "eco") @(taken ? "taken" : "free")"
                                                 data-seat="@seat" data-price="@price" data-class="@cabinKey" disabled="@taken"
@@ -83,19 +114,28 @@
                     }
                 </section>
             }
+            @* Decorative tail of the aircraft. *@
             <div class="plane-tail" aria-hidden="true"></div>
         </div>
 
+        @* Booking summary panel with selected seats, options, and confirm button. *@
         <aside class="seat-summary">
             <h3>Your booking</h3>
+            @* Form that posts the selected seats and booking options. *@
             <form method="post" id="seat-form">
+                @* Hidden field populated with the comma-separated selected seats by the seat map script. *@
                 <input type="hidden" asp-for="Seats" id="seats-field" />
+                @* List of selected seats and their prices, updated by the seat map script. *@
                 <ul id="sel-list" class="sel-list"><li class="muted">No seats selected yet</li></ul>
+                @* Running total for the chosen seats. *@
                 <p class="total-line">Total <strong id="sel-total">$0.00</strong></p>
+                @* Counter booking options shown only to staff accounts. *@
                 @if (Model.CanCounter)
                 {
+                    // Offers self or counter booking when the account has a passenger profile.
                     @if (Model.HasProfile)
                     {
+                        // Dropdown choosing whether the booking is for the staff member or a passenger.
                         <div class="form-group">
                             <label for="booking-for">Booking for</label>
                             <select asp-for="BookingFor" id="booking-for">
@@ -106,22 +146,29 @@
                     }
                     else
                     {
+                        // Forces counter mode because the staff account has no passenger profile.
                         <input type="hidden" name="BookingFor" value="other" />
                         <p class="muted">Counter booking. To fly yourself with @Model.StaffDiscount% off, <a asp-page="/PassengerProfile">add your passport details</a>.</p>
                     }
+                    // Passenger lookup box used for counter bookings, hidden when booking for self.
                     <div id="counter-box" hidden="@Model.HasProfile">
+                        @* Username of the passenger the staff member is booking for. *@
                         <div class="form-group">
                             <label for="pu">Passenger username</label>
                             <input asp-for="PassengerUsername" id="pu" placeholder="e.g. passenger1" />
                         </div>
+                        @* Note explaining that counter bookings are paid in cash at the desk. *@
                         <p class="muted">Counter booking: paid in cash at the desk.</p>
                     </div>
                 }
+                @* Self-booking options shown unless the staff member is booking for a passenger. *@
                 <div id="self-box" hidden="@(Model.CanCounter && !Model.HasProfile)">
+                    @* Staff discount note shown when a discount applies. *@
                     @if (Model.StaffDiscount > 0)
                     {
                         <p class="muted">Staff discount: @Model.StaffDiscount% off every seat.</p>
                     }
+                    @* Payment method selector for the booking. *@
                     <div class="form-group">
                         <label for="payment-method">Payment method</label>
                         <select asp-for="Method" id="payment-method">
@@ -130,12 +177,15 @@
                             <option value="bank transfer">Bank transfer</option>
                         </select>
                     </div>
+                    @* Loyalty miles redemption options for this booking. *@
                     <div class="form-group miles-box">
                         <label for="miles-units">Loyalty miles: @Model.Miles</label>
+                        @* Offers mile redemption when enough miles are available for at least one unit. *@
                         @if (Model.MaxUnits > 0)
                         {
                             <select asp-for="MilesUnits" id="miles-units">
                                 <option value="0">Do not use miles</option>
+                                @* Generates one option for each discount unit the passenger can redeem. *@
                                 @for (int u = 1; u <= Model.MaxUnits; u++)
                                 {
                                     <option value="@u">Use @(u * BookingService.MilesPerDiscount) miles &rarr; @(u * BookingService.DiscountPerUnit)% off</option>
@@ -148,6 +198,7 @@
                         }
                     </div>
                 </div>
+                @* Confirm button enabled by the seat map script once seats are selected. *@
                 <button type="submit" class="btn-primary" id="confirm" disabled>Confirm booking</button>
             </form>
         </aside>
@@ -155,6 +206,8 @@
 </div>
 
 @section Scripts {
+    @* Injects booking discount values for the seat map script. *@
     <script>window.aerionDiscountPerUnit = @BookingService.DiscountPerUnit; window.aerionStaffDiscount = @Model.StaffDiscount;</script>
+    @* Loads the seat map script that handles seat selection and totals. *@
     <script src="~/js/seatmap.js" asp-append-version="true"></script>
 }

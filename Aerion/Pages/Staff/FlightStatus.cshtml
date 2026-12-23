@@ -1,16 +1,22 @@
 @page
 @model Aerion.Pages.Staff.FlightStatusModel
+@* Sets the page title for flight status management. *@
 @{ ViewData["Title"] = "Flight status"; }
+@* Panel for updating each flight's status and opening passenger lists. *@
 <div class="section-panel">
     <h2><i class="fas fa-plane-departure"></i> Flight status</h2>
+    @* Table of flights with status selectors and passenger list links. *@
     <table>
         <thead><tr><th>Flight</th><th>Route</th><th>Departs</th><th>Status</th><th></th></tr></thead>
         <tbody>
+        @* Renders one row per flight. *@
         @foreach (var f in Model.Flights)
         {
+            // Flight row with route, departure time, status form, and passenger list link.
             <tr>
                 <td><strong>@f.Number</strong></td><td>@f.Route</td><td>@f.Dep.ToString("dd MMM HH:mm")</td>
                 <td>
+                    @* Inline form to update this flight's status. *@
                     <form method="post" asp-page-handler="Status" class="inline-form">
                         <input type="hidden" name="id" value="@f.Id" />
                         <select name="status">@foreach (var s in new[] { "on time", "delayed", "cancelled" }) { <option selected="@(f.Status == s)">@s</option> }</select>
@@ -23,10 +29,13 @@
         </tbody>
     </table>
 </div>
+@* Passenger list panel shown when a flight is selected. *@
 @if (Model.List != null)
 {
+    // Wrapper for the selected flight's passenger list.
     <div class="section-panel">
         <h2><i class="fas fa-users"></i> Passenger list</h2>
+        @* Table of passengers with passport, seat, and ticket status. *@
         <table>
             <thead><tr><th>Name</th><th>Passport</th><th>Seat</th><th>Ticket</th></tr></thead>
             <tbody>

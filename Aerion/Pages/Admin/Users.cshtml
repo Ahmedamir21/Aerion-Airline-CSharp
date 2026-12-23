@@ -1,15 +1,24 @@
 @page
 @model Aerion.Pages.Admin.UsersModel
+@* Sets the page title for account management. *@
 @{ ViewData["Title"] = "Accounts"; }
+@* Panel for creating staff and admin accounts and listing existing ones. *@
 <div class="section-panel">
     <h2><i class="fas fa-user-plus"></i> Create a staff or admin account</h2>
+    @* Account creation form posting name, username, role, and password. *@
     <form method="post" class="toolbar" autocomplete="off">
+        @* Full name input. *@
         <div class="form-group"><label for="name">Full name</label><input id="name" name="name" required /></div>
+        @* Username input. *@
         <div class="form-group"><label for="username">Username</label><input id="username" name="username" required /></div>
+        @* Role selector for staff or admin. *@
         <div class="form-group"><label for="role">Role</label><select id="role" name="role"><option value="staff">Staff</option><option value="admin">Admin</option></select></div>
+        @* Initial password input requiring at least eight characters. *@
         <div class="form-group"><label for="password">Password (8+)</label><input id="password" name="password" type="password" required minlength="8" autocomplete="new-password" /></div>
+        @* Creates the new account. *@
         <button type="submit" class="btn-primary">Create</button>
     </form>
+    @* Table of existing staff and admin accounts. *@
     <table>
         <thead><tr><th>Username</th><th>Role</th><th>Name</th></tr></thead>
         <tbody>@foreach (var a in Model.Accounts) { <tr><td>@a.Username</td><td>@a.Role</td><td>@a.Name</td></tr> }</tbody>

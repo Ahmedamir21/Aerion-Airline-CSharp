@@ -1,20 +1,29 @@
 @page
 @model LoginModel
+@* Sets the page title for the sign-in page. *@
 @{ ViewData["Title"] = "Sign in"; }
+@* Centered sign-in layout with a branding panel and form card. *@
 <div class="auth-container">
+    @* Branding side panel with welcome message. *@
     <aside class="auth-aside">
         <i class="fas fa-plane"></i>
         <h2>Welcome back.</h2>
         <p>Sign in to book flights, manage your trips and collect miles.</p>
     </aside>
+    @* Sign-in card containing the credentials form. *@
     <div class="auth-box">
+        @* Header for the sign-in form. *@
         <div class="auth-header"><h2>Sign in</h2></div>
+        @* Postback form for username and password sign-in. *@
         <form method="post" class="auth-form" autocomplete="off">
+            @* Preserves the return URL after signing in. *@
             <input type="hidden" asp-for="Next" />
+            @* Username input field. *@
             <div class="form-group">
                 <label for="username">Username</label>
                 <input asp-for="Username" id="username" required maxlength="50" autocomplete="username" autofocus />
             </div>
+            @* Password input with a show/hide toggle. *@
             <div class="form-group">
                 <label for="password">Password</label>
                 <div class="pw-field">
@@ -22,8 +31,10 @@
                     <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><i class="fas fa-eye"></i></button>
                 </div>
             </div>
+            @* Submits the sign-in form. *@
             <button type="submit" class="btn-submit">Sign in</button>
         </form>
+        @* Link to create a new passenger account. *@
         <div class="auth-footer"><p>New here? <a asp-page="/Register" asp-route-next="@Model.Next" class="btn-link">Create a passenger account</a></p></div>
     </div>
 </div>

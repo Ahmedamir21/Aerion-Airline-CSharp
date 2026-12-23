@@ -1,35 +1,49 @@
 @page
 @model RegisterModel
+@* Sets the page title for the sign-up page. *@
 @{ ViewData["Title"] = "Sign up"; }
+@* Centered registration layout with branding and the sign-up form. *@
 <div class="auth-container">
+    @* Branding side panel inviting passengers to join. *@
     <aside class="auth-aside">
         <i class="fas fa-plane"></i>
         <h2>Fly with Aerion.</h2>
         <p>Create a passenger account to book flights and collect miles.</p>
     </aside>
+    @* Sign-up card containing the account creation form. *@
     <div class="auth-box">
+        @* Header for the sign-up form. *@
         <div class="auth-header"><h2>Sign Up</h2></div>
+        @* Postback form that creates a new passenger account. *@
         <form method="post" class="auth-form" autocomplete="off">
+            @* Preserves the return URL after registration. *@
             <input type="hidden" asp-for="Next" />
+            @* Full name input. *@
             <div class="form-group">
                 <label for="name">Full name</label>
                 <input asp-for="Name" id="name" required maxlength="100" autocomplete="name" autofocus />
             </div>
+            @* Username and passport fields. *@
             <div class="form-row">
+                @* Username input. *@
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input asp-for="Username" id="username" required minlength="3" maxlength="50" autocomplete="username" />
                 </div>
+                @* Passport number input. *@
                 <div class="form-group">
                     <label for="passport">Passport number</label>
                     <input asp-for="Passport" id="passport" required maxlength="20" />
                 </div>
             </div>
+            @* Optional phone or email contact input. *@
             <div class="form-group">
                 <label for="contact">Phone or email <small>(optional)</small></label>
                 <input asp-for="Contact" id="contact" maxlength="200" />
             </div>
+            @* Password and confirmation fields. *@
             <div class="form-row">
+                @* Password input with a show/hide toggle. *@
                 <div class="form-group">
                     <label for="password">Password</label>
                     <div class="pw-field">
@@ -37,6 +51,7 @@
                         <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><i class="fas fa-eye"></i></button>
                     </div>
                 </div>
+                @* Password confirmation input with a show/hide toggle. *@
                 <div class="form-group">
                     <label for="confirm">Confirm password</label>
                     <div class="pw-field">
@@ -45,9 +60,12 @@
                     </div>
                 </div>
             </div>
+            @* Password length requirement hint. *@
             <p class="help-text">At least 8 characters.</p>
+            @* Creates the passenger account. *@
             <button type="submit" class="btn-submit">Sign Up</button>
         </form>
+        @* Link to sign in for users who already have an account. *@
         <div class="auth-footer"><p>Already have an account? <a asp-page="/Login" asp-route-next="@Model.Next" class="btn-link">Sign in</a></p></div>
     </div>
 </div>

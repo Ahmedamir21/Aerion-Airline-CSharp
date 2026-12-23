@@ -1,17 +1,23 @@
 @page
 @model Aerion.Pages.Admin.FaresModel
+@* Sets the page title for fare class settings. *@
 @{ ViewData["Title"] = "Fare classes"; }
+@* Panel for configuring how many miles each fare class earns. *@
 <div class="section-panel">
     <h2><i class="fas fa-medal"></i> Miles per fare class</h2>
+    @* Note explaining the miles earning formula. *@
     <p class="muted">Miles earned = distance / 100 x this multiplier.</p>
+    @* Table of fare classes with their price and miles multipliers. *@
     <table>
         <thead><tr><th>Class</th><th>Price x</th><th>Miles x</th></tr></thead>
         <tbody>
         @foreach (var c in Model.Classes)
         {
+            // Renders one fare class row with an editable miles multiplier.
             <tr>
                 <td>@c.Name</td><td>@c.Price</td>
                 <td>
+                    @* Inline form to save the miles multiplier for this class. *@
                     <form method="post" class="inline-form">
                         <input type="hidden" name="id" value="@c.Id" />
                         <input name="miles" value="@c.Miles" size="4" aria-label="Miles multiplier" />

@@ -6,9 +6,12 @@
 --   staff1 .. staff6    password Staff@123   (staff1 and staff4 also fly as passengers)
 --   passenger1 .. 32    password Pass@123
 -- Demo data only. Change these passwords before any real use.
+-- Switch to the AirlineDB database before loading the sample data.
 USE AirlineDB;
 GO
+-- Insert explicit IDs for UserAccount so foreign keys below match.
 SET IDENTITY_INSERT UserAccount ON;
+-- UserAccount: 2 admins, 6 staff, and 32 passengers (40 rows).
 INSERT INTO UserAccount (UserID, Username, PasswordHash, Role) VALUES
 (1, 'admin1', 'v1$600000$i4P8kl16pnSLFrChnx6fzg==$zqFi/frMB3XjAhchbWxobnGL6aBvLIki37ldxwe6/+c=', 'admin'),
 (2, 'admin2', 'v1$600000$2S76acjLZOvQe/pZw6gwSg==$on46jPCPhvbXoEauxamDVMHbNCWGVaWzto53mrrvyh0=', 'admin'),
@@ -52,7 +55,9 @@ INSERT INTO UserAccount (UserID, Username, PasswordHash, Role) VALUES
 (40, 'passenger32', 'v1$600000$dryrw3RtT0+dak5G07rkmA==$pH5tsEIF9YZ9O4PS+zVEgeBY/rOVVw5u2qa8xWOB4GU=', 'passenger');
 SET IDENTITY_INSERT UserAccount OFF;
 GO
+-- Insert explicit IDs for Person so the subtype and booking rows can reference them.
 SET IDENTITY_INSERT Person ON;
+-- Person: one row per account, with a passport only for passengers (including staff1 and staff4).
 INSERT INTO Person (PersonID, Name, Passport, Contact, UserID) VALUES
 (1, 'Karim Ali', NULL, 'karim.ali@example.com', 1),
 (2, 'Ahmed Zaki', NULL, 'ahmed.zaki@example.com', 2),
@@ -96,6 +101,7 @@ INSERT INTO Person (PersonID, Name, Passport, Contact, UserID) VALUES
 (40, 'Jana El-Din', 'A2001580', 'jana.eldin@example.com', 40);
 SET IDENTITY_INSERT Person OFF;
 GO
+-- Employee: 2 admins and 6 staff with their positions (8 rows).
 INSERT INTO Employee (PersonID, Position) VALUES
 (1, 'Administrator'),
 (2, 'Administrator'),
@@ -106,6 +112,7 @@ INSERT INTO Employee (PersonID, Position) VALUES
 (7, 'Gate agent'),
 (8, 'Gate agent');
 GO
+-- Passenger: 32 passenger accounts plus staff1 and staff4 who also fly (34 rows).
 INSERT INTO Passenger (PersonID) VALUES
 (3),
 (6),
@@ -142,7 +149,9 @@ INSERT INTO Passenger (PersonID) VALUES
 (39),
 (40);
 GO
+-- Insert explicit IDs for LoyaltyAccount so the miles history rows can reference them.
 SET IDENTITY_INSERT LoyaltyAccount ON;
+-- LoyaltyAccount: 34 loyalty accounts, one per passenger, with starting miles balances.
 INSERT INTO LoyaltyAccount (LoyaltyID, PassengerID, MilesBalance) VALUES
 (1, 3, 231),
 (2, 6, 108),
@@ -180,6 +189,7 @@ INSERT INTO LoyaltyAccount (LoyaltyID, PassengerID, MilesBalance) VALUES
 (34, 40, 5);
 SET IDENTITY_INSERT LoyaltyAccount OFF;
 GO
+-- LoyaltyMiles: 97 miles history entries for welcome bonuses, bookings, discounts, and cancellations.
 INSERT INTO LoyaltyMiles (LoyaltyID, EntryNo, EntryDate, Miles, Note) VALUES
 (1, 1, '2026-09-15T13:00:00', 200, 'Welcome bonus'),
 (1, 2, '2026-10-26T15:54:27', 36, 'Booking 8: miles earned'),
@@ -279,7 +289,9 @@ INSERT INTO LoyaltyMiles (LoyaltyID, EntryNo, EntryDate, Miles, Note) VALUES
 (34, 2, '2026-11-25T06:09:00', 16, 'Booking 55: miles earned'),
 (34, 3, '2026-11-25T16:59:42', -16, 'Booking 55 cancelled');
 GO
+-- Insert explicit IDs for Airport so routes can reference them.
 SET IDENTITY_INSERT Airport ON;
+-- Airport: 15 airports in Egypt, the Gulf, Europe, the USA, and Japan.
 INSERT INTO Airport (AirportID, Code, Name, City) VALUES
 (1, 'CAI', 'Cairo International', 'Cairo'),
 (2, 'HRG', 'Hurghada International', 'Hurghada'),
@@ -298,7 +310,9 @@ INSERT INTO Airport (AirportID, Code, Name, City) VALUES
 (15, 'NRT', 'Narita International', 'Tokyo');
 SET IDENTITY_INSERT Airport OFF;
 GO
+-- Insert explicit IDs for Route so flights can reference them.
 SET IDENTITY_INSERT Route ON;
+-- Route: 14 airport pairs as 28 outbound and return routes.
 INSERT INTO Route (RouteID, DepAirportID, ArrAirportID, Distance, BaseFare) VALUES
 (1, 1, 2, 400, 70.00),
 (2, 2, 1, 400, 70.00),
@@ -330,7 +344,9 @@ INSERT INTO Route (RouteID, DepAirportID, ArrAirportID, Distance, BaseFare) VALU
 (28, 15, 1, 9550, 780.00);
 SET IDENTITY_INSERT Route OFF;
 GO
+-- Insert explicit IDs for Aircraft so flights can reference them.
 SET IDENTITY_INSERT Aircraft ON;
+-- Aircraft: 5 aircraft models with 180 to 380 seats each.
 INSERT INTO Aircraft (AircraftID, Model, SeatCount) VALUES
 (1, 'Airbus A320-200', 180),
 (2, 'Boeing 737-800', 189),
@@ -339,7 +355,9 @@ INSERT INTO Aircraft (AircraftID, Model, SeatCount) VALUES
 (5, 'Boeing 777-300ER', 380);
 SET IDENTITY_INSERT Aircraft OFF;
 GO
+-- Insert explicit IDs for Flight so seats, tickets, and crew assignments can reference them.
 SET IDENTITY_INSERT Flight ON;
+-- Flight: 36 flights from 3 Nov to 24 Dec 2026 (32 on time, 3 delayed, 1 cancelled).
 INSERT INTO Flight (FlightID, FlightNumber, DepartureDateTime, ArrivalDateTime, Status, RouteID, AircraftID) VALUES
 (1, 'AR100', '2026-11-03T07:30:00', '2026-11-03T08:37:00', 'delayed', 3, 2),
 (2, 'AR101', '2026-11-07T12:00:00', '2026-11-07T15:37:00', 'on time', 16, 1),
@@ -379,12 +397,15 @@ INSERT INTO Flight (FlightID, FlightNumber, DepartureDateTime, ArrivalDateTime, 
 (36, 'AR135', '2026-12-24T13:15:00', '2026-12-24T16:56:00', 'cancelled', 18, 3);
 SET IDENTITY_INSERT Flight OFF;
 GO
+-- Insert explicit IDs for FareClass so seats can reference them.
 SET IDENTITY_INSERT FareClass ON;
+-- FareClass: Economy (1.00) and Business (2.00) miles per 100 km.
 INSERT INTO FareClass (FareClassID, ClassName, MilesRate) VALUES
 (1, 'Economy', 1.00),
 (2, 'Business', 2.00);
 SET IDENTITY_INSERT FareClass OFF;
 GO
+-- Seats (part 1 of 17): all of flight 1 (Boeing 737-800), all of flight 2 (Airbus A320-200), and the first 131 seats of flight 3 (Airbus A320-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (1, '1A', 2),
 (1, '1B', 2),
@@ -886,6 +907,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (3, '23A', 1),
 (3, '23B', 1),
 (3, '23C', 1);
+-- Seats (part 2 of 17): the rest of flight 3, all of flight 4 (Boeing 737-800), and the first 262 seats of flight 5 (Airbus A330-300).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (3, '23D', 1),
 (3, '23E', 1),
@@ -1387,6 +1409,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (5, '36D', 1),
 (5, '36E', 1),
 (5, '36F', 1);
+-- Seats (part 3 of 17): the rest of flight 5, all of flights 6-7 (Boeing 737-800), and the first 84 seats of flight 8 (Airbus A320-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (5, '36G', 1),
 (5, '36H', 1),
@@ -1888,6 +1911,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (8, '15B', 1),
 (8, '15C', 1),
 (8, '15D', 1);
+-- Seats (part 4 of 17): the rest of flight 8, all of flight 9 (Airbus A330-300), and the first 104 seats of flight 10 (Airbus A320-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (8, '15E', 1),
 (8, '15F', 1),
@@ -2389,6 +2413,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (10, '18D', 1),
 (10, '18E', 1),
 (10, '18F', 1);
+-- Seats (part 5 of 17): the rest of flight 10, all of flight 11 (Airbus A321-200), and the first 204 seats of flight 12 (Airbus A330-300).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (10, '19A', 1),
 (10, '19B', 1),
@@ -2890,6 +2915,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (12, '29B', 1),
 (12, '29C', 1),
 (12, '29D', 1);
+-- Seats (part 6 of 17): the rest of flight 12, all of flight 13 (Airbus A330-300), and the first 104 seats of flight 14 (Airbus A330-300).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (12, '29E', 1),
 (12, '29F', 1),
@@ -3391,6 +3417,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (14, '16F', 1),
 (14, '16G', 1),
 (14, '16H', 1);
+-- Seats (part 7 of 17): the rest of flight 14, all of flight 15 (Airbus A320-200), and the first 124 seats of flight 16 (Boeing 737-800).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (14, '17A', 1),
 (14, '17B', 1),
@@ -3892,6 +3919,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (16, '21F', 1),
 (16, '22A', 1),
 (16, '22B', 1);
+-- Seats (part 8 of 17): the rest of flight 16, all of flights 17-18 (Boeing 737-800), and the first 57 seats of flight 19 (Airbus A330-300).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (16, '22C', 1),
 (16, '22D', 1),
@@ -4393,6 +4421,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (19, '10G', 1),
 (19, '10H', 1),
 (19, '11A', 1);
+-- Seats (part 9 of 17): the rest of flight 19, all of flight 20 (Airbus A320-200), and the first 77 seats of flight 21 (Airbus A330-300).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (19, '11B', 1),
 (19, '11C', 1),
@@ -4894,6 +4923,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (21, '13C', 1),
 (21, '13D', 1),
 (21, '13E', 1);
+-- Seats (part 10 of 17): the rest of flight 21, all of flight 22 (Airbus A320-200), and the first 97 seats of flight 23 (Airbus A321-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (21, '13F', 1),
 (21, '13G', 1),
@@ -5395,6 +5425,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (23, '17E', 1),
 (23, '17F', 1),
 (23, '18A', 1);
+-- Seats (part 11 of 17): the rest of flight 23, all of flight 24 (Airbus A321-200), and the first 157 seats of flight 25 (Boeing 737-800).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (23, '18B', 1),
 (23, '18C', 1),
@@ -5896,6 +5927,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (25, '27C', 1),
 (25, '27D', 1),
 (25, '27E', 1);
+-- Seats (part 12 of 17): the rest of flight 25, all of flight 26 (Airbus A330-300), and the first 168 seats of flight 27 (Airbus A320-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (25, '27F', 1),
 (25, '28A', 1),
@@ -6397,6 +6429,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (27, '29B', 1),
 (27, '29C', 1),
 (27, '29D', 1);
+-- Seats (part 13 of 17): the rest of flight 27, all of flights 28-29 (Airbus A320-200), and the first 128 seats of flight 30 (Boeing 777-300ER).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (27, '29E', 1),
 (27, '29F', 1),
@@ -6898,6 +6931,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (30, '17B', 1),
 (30, '17C', 1),
 (30, '17D', 1);
+-- Seats (part 14 of 17): the rest of flight 30 and all of flight 31 (Boeing 777-300ER).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (30, '17E', 1),
 (30, '17F', 1),
@@ -7399,6 +7433,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (31, '29B', 1),
 (31, '29C', 1),
 (31, '29D', 1);
+-- Seats (part 15 of 17): the rest of flight 31, all of flight 32 (Airbus A330-300), and the first 68 seats of flight 33 (Airbus A320-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (31, '29E', 1),
 (31, '29F', 1),
@@ -7900,6 +7935,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (33, '12D', 1),
 (33, '12E', 1),
 (33, '12F', 1);
+-- Seats (part 16 of 17): the rest of flight 33, all of flight 34 (Boeing 737-800), and the first 199 seats of flight 35 (Airbus A321-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (33, '13A', 1),
 (33, '13B', 1),
@@ -8401,6 +8437,7 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (35, '34E', 1),
 (35, '34F', 1),
 (35, '35A', 1);
+-- Seats (part 17 of 17): the rest of flight 35 and all of flight 36 (Airbus A321-200).
 INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (35, '35B', 1),
 (35, '35C', 1),
@@ -8644,7 +8681,9 @@ INSERT INTO Seat (FlightID, SeatNumber, FareClassID) VALUES
 (36, '38C', 1),
 (36, '38D', 1);
 GO
+-- Insert explicit IDs for Booking so tickets and payments can reference them.
 SET IDENTITY_INSERT Booking ON;
+-- Booking: 62 bookings (56 confirmed, 6 cancelled).
 INSERT INTO Booking (BookingID, BookingDate, Status, PassengerID) VALUES
 (1, '2026-10-15T22:51:58', 'confirmed', 16),
 (2, '2026-10-18T22:41:19', 'confirmed', 38),
@@ -8710,7 +8749,9 @@ INSERT INTO Booking (BookingID, BookingDate, Status, PassengerID) VALUES
 (62, '2026-11-25T19:05:15', 'cancelled', 6);
 SET IDENTITY_INSERT Booking OFF;
 GO
+-- Insert explicit IDs for Ticket so baggage and seat links can reference them.
 SET IDENTITY_INSERT Ticket ON;
+-- Ticket: 115 tickets (58 checked in, 48 issued, 9 cancelled).
 INSERT INTO Ticket (TicketID, Status, FarePaid, BookingID, FlightID, SeatNumber) VALUES
 (1, 'checked in', 70.00, 1, 6, '13C'),
 (2, 'checked in', 70.00, 1, 6, '31E'),
@@ -8829,7 +8870,9 @@ INSERT INTO Ticket (TicketID, Status, FarePaid, BookingID, FlightID, SeatNumber)
 (115, 'cancelled', 806.40, 62, 35, '2A');
 SET IDENTITY_INSERT Ticket OFF;
 GO
+-- Insert explicit IDs for Payment so refund rows keep their sequential IDs.
 SET IDENTITY_INSERT Payment ON;
+-- Payment: 70 payments (64 charges including 2 split payments, plus 6 negative refunds).
 INSERT INTO Payment (PaymentID, Amount, Method, PaymentDate, BookingID) VALUES
 (1, 140.00, 'card', '2026-10-15T22:51:58', 1),
 (2, 75.00, 'card', '2026-10-18T22:41:19', 2),
@@ -8903,7 +8946,9 @@ INSERT INTO Payment (PaymentID, Amount, Method, PaymentDate, BookingID) VALUES
 (70, -806.40, 'card', '2026-11-25T21:11:38', 62);
 SET IDENTITY_INSERT Payment OFF;
 GO
+-- Insert explicit IDs for Baggage so tag rows match their ticket IDs.
 SET IDENTITY_INSERT Baggage ON;
+-- Baggage: 125 bags (62 delivered, 9 loaded, 3 checked in, 2 delayed, 1 lost, 48 not checked in).
 INSERT INTO Baggage (BagID, TagNumber, Status, Weight, CurrentLocation, TicketID) VALUES
 (1, 'AR0000001', 'delivered', 25.0, 'Baggage claim, Hurghada', 1),
 (2, 'AR0000001-B', 'lost', 11.8, NULL, 1),
@@ -9032,7 +9077,9 @@ INSERT INTO Baggage (BagID, TagNumber, Status, Weight, CurrentLocation, TicketID
 (125, 'AR0000114', 'not checked in', 0.0, NULL, 114);
 SET IDENTITY_INSERT Baggage OFF;
 GO
+-- Insert explicit IDs for CrewMember so crew assignments can reference them.
 SET IDENTITY_INSERT CrewMember ON;
+-- CrewMember: 16 crew members (4 pilots, 4 co-pilots, 8 cabin crew).
 INSERT INTO CrewMember (CrewID, Name, Role) VALUES
 (1, 'Capt. Hossam Raafat', 'pilot'),
 (2, 'Capt. Mona Fawzy', 'pilot'),
@@ -9052,6 +9099,7 @@ INSERT INTO CrewMember (CrewID, Name, Role) VALUES
 (16, 'Mostafa Selim', 'cabin crew');
 SET IDENTITY_INSERT CrewMember OFF;
 GO
+-- CrewAssignment: 155 crew-to-flight assignments.
 INSERT INTO CrewAssignment (CrewID, FlightID) VALUES
 (3, 1),
 (5, 1),
@@ -9210,6 +9258,7 @@ INSERT INTO CrewAssignment (CrewID, FlightID) VALUES
 (9, 36);
 GO
 -- Row count of every table
+-- Final check: row count of each of the 18 tables.
 SELECT 'UserAccount' AS TableName, COUNT(*) AS TotalRows FROM UserAccount
 UNION ALL
 SELECT 'Person' AS TableName, COUNT(*) AS TotalRows FROM Person

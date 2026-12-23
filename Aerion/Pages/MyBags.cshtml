@@ -1,28 +1,39 @@
 @page
 @model MyBagsModel
 @{
+    // Sets the page title for baggage tracking.
     ViewData["Title"] = "My bags";
+    // Maps a bag status to the matching badge CSS class.
     string BadgeClass(string status)
     {
+        // Lost bags use the cancelled style.
         if (status == "lost") return "status-cancelled";
+        // Delayed bags use the delayed style.
         if (status == "delayed") return "status-delayed";
+        // All other statuses use the scheduled style.
         return "status-scheduled";
     }
 }
+@* Baggage tracking panel listing the passenger's bags. *@
 <div class="section-panel">
     <h2><i class="fas fa-suitcase-rolling"></i> My bags</h2>
+    @* Table of bags with tag, flight, seat, status, location, and actions. *@
     <table>
         <thead><tr><th>Tag</th><th>Flight</th><th>Seat</th><th>Status</th><th>Location</th><th></th></tr></thead>
         <tbody>
+        @* Renders one row per bag. *@
         @foreach (var b in Model.Bags)
         {
+            // Bag row showing its latest status and location.
             <tr>
                 <td>@b.Tag</td><td>@b.Flight</td><td>@b.Seat</td>
                 <td><span class="status-badge @BadgeClass(b.Status)">@b.Status</span></td>
                 <td>@(b.Location ?? "-")</td>
                 <td>
+                    @* Offers a lost-bag report while the bag is still trackable. *@
                     @if (b.Status == "checked in" || b.Status == "loaded" || b.Status == "delayed")
                     {
+                        // Form to report this bag as lost.
                         <form method="post" asp-page-handler="Lost" asp-route-id="@b.Id" class="inline-form">
                             <button type="submit" class="btn-small btn-danger">Report lost</button>
                         </form>

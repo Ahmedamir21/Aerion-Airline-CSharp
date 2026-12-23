@@ -1,24 +1,34 @@
 @page
 @model PassengerProfileModel
+@* Sets the page title for the passenger profile form. *@
 @{ ViewData["Title"] = "Passenger profile"; }
+@* Account-style layout with a branding panel and passenger profile form. *@
 <div class="auth-container">
+    @* Branding side panel explaining the staff travel discount. *@
     <aside class="auth-aside">
         <i class="fas fa-plane"></i>
         <h2>Fly with Aerion.</h2>
         <p>Staff and admins can book and travel like passengers, with @Model.Discount% off every seat.</p>
     </aside>
+    @* Passenger profile card containing the passport and contact form. *@
     <div class="auth-box">
+        @* Header for the profile form. *@
         <div class="auth-header"><h2>Passenger profile</h2></div>
+        @* Explains that the passenger profile is linked to the existing account. *@
         <p class="help-text">Booking as <strong>@Model.DisplayName</strong>. This is added to your existing account, so you keep one login.</p>
+        @* Form to save passport and contact details for staff travel. *@
         <form method="post" class="auth-form" autocomplete="off">
+            @* Passport number input. *@
             <div class="form-group">
                 <label for="passport">Passport number</label>
                 <input asp-for="Passport" id="passport" required maxlength="20" autofocus />
             </div>
+            @* Optional phone or email contact input. *@
             <div class="form-group">
                 <label for="contact">Phone or email <small>(optional)</small></label>
                 <input asp-for="Contact" id="contact" maxlength="200" />
             </div>
+            @* Saves the passenger profile. *@
             <button type="submit" class="btn-submit">Create profile</button>
         </form>
     </div>

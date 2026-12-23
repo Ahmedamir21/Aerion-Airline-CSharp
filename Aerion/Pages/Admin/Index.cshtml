@@ -1,8 +1,11 @@
 @page
 @model Aerion.Pages.Admin.IndexModel
+@* Sets the page title for the admin dashboard. *@
 @{ ViewData["Title"] = "Admin"; }
+@* Administration landing panel with links to each management area. *@
 <div class="section-panel">
     <h2><i class="fas fa-user-shield"></i> Administration</h2>
+    @* Navigation list covering flights, network, crew, accounts, fares, history, and reports. *@
     <nav class="link-list">
         <a asp-page="/Admin/Flights">Flights: add, edit, schedule</a>
         <a asp-page="/Admin/Network">Routes, airports and aircraft</a>
