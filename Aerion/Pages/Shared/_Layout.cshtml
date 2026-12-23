@@ -1,45 +1,66 @@
 @{
+    // Reads the signed-in user's role from the session.
     string? role = Context.Session.GetString("role");
+    // Checks whether the account has a linked passenger profile.
     bool hasProfile = Context.Session.GetInt32("pid") != null;
+    // Picks up a one-time error or success message from TempData.
     string? message = (string?)TempData["err"] ?? (string?)TempData["ok"];
+    // Chooses the toast style based on whether the message is an error.
     string kind = TempData["err"] != null ? "error" : "success";
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    @* Character set and responsive viewport metadata. *@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* Page title combined with the site name. *@
     <title>@ViewData["Title"] - Aerion</title>
+    @* Applies the saved theme before the page paints. *@
     <script>
+        // Applies the saved theme or system preference immediately.
         (function () {
             try {
+                // Reads the saved theme from local storage.
                 var t = localStorage.getItem('theme');
+                // Falls back to the operating system color scheme when no theme is saved.
                 if (!t) { t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+                // Sets the chosen theme on the document root for CSS to use.
                 document.documentElement.setAttribute('data-theme', t);
             } catch (e) {}
         })();
     </script>
+    @* Favicon link. *@
     <link rel="icon" type="image/svg+xml" href="~/img/favicon.svg" />
+    @* Font Awesome icon stylesheet. *@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    @* Site-wide stylesheet. *@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body class="@ViewData["BodyClass"]">
+    @* Main navigation bar with role-based links. *@
     <nav class="main-nav">
+        @* Brand logo and navigation links container. *@
         <div class="nav-container">
             <a asp-page="/Index" class="nav-logo"><i class="fas fa-plane"></i><span>Aerion</span></a>
+            @* Role-aware navigation links and account controls. *@
             <ul class="nav-links">
+                @* Renders navigation items for the signed-in role. *@
                 @switch (role)
                 {
+                    // Admin links for dashboard, users, reports, and trips.
                     case "admin":
                         <li><a asp-page="/Admin/Index">Dashboard</a></li>
                         <li><a asp-page="/Admin/Users">Users</a></li>
                         <li><a asp-page="/Admin/Reports">Reports</a></li>
                         <li><a asp-page="@(hasProfile ? "/MyBookings" : "/PassengerProfile")">@(hasProfile ? "My trips" : "Fly with us")</a></li>
                         break;
+                    // Staff links for the counter, flight status, and passenger booking.
                     case "staff":
                         <li><a asp-page="/Staff/Index">Counter</a></li>
                         <li><a asp-page="/Staff/FlightStatus">Flight status</a></li>
                         <li><a asp-page="/Search">@(hasProfile ? "Book a flight" : "Book for passenger")</a></li>
+                        // Shows the trips link for staff with a passenger profile.
                         @if (hasProfile)
                         {
                             <li><a asp-page="/MyBookings">My trips</a></li>
@@ -49,17 +70,20 @@
                             <li><a asp-page="/PassengerProfile">Fly with us</a></li>
                         }
                         break;
+                    // Passenger links for search, bookings, bags, and miles.
                     case "passenger":
                         <li><a asp-page="/Search">Search flights</a></li>
                         <li><a asp-page="/MyBookings">My bookings</a></li>
                         <li><a asp-page="/MyBags">My bags</a></li>
                         <li><a asp-page="/Account">Miles</a></li>
                         break;
+                    // Guest links for visitors who are not signed in.
                     default:
                         <li><a asp-page="/Index">Home</a></li>
                         <li><a asp-page="/Register">Sign Up</a></li>
                         break;
                 }
+                @* Shows sign-in for guests or account links for signed-in users. *@
                 @if (role == null)
                 {
                     <li><a asp-page="/Login" class="nav-cta">Sign in</a></li>
@@ -68,35 +92,44 @@
                 {
                     <li><a asp-page="/ChangePassword">Password</a></li>
                     <li>
+                        @* Form that logs the user out. *@
                         <form method="post" asp-page="/Logout" class="nav-form">
                             <button type="submit" class="nav-cta">Log out</button>
                         </form>
                     </li>
                 }
+                @* Theme switcher button. *@
                 <li class="theme-toggle-container">
                     <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
                 </li>
             </ul>
         </div>
     </nav>
+    @* Main page content area. *@
     <main class="container">
+        @* Displays a dismissible toast when a flash message exists. *@
         @if (message != null)
         {
             <div class="toasts" role="status" aria-live="polite">
                 <div class="toast toast-@kind"><span>@message</span><button type="button" class="toast-x" aria-label="Dismiss">&times;</button></div>
             </div>
         }
+        @* Renders the current page content. *@
         @RenderBody()
     </main>
 
+    @* Site footer with copyright notice. *@
     <footer>
         <div class="footer-container">
             <div class="footer-bottom"><p>&copy; 2026 Aerion. CSAI 202 Project.</p></div>
         </div>
     </footer>
 
+    @* Theme toggle script. *@
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    @* Shared site scripts. *@
     <script defer src="~/js/main.js" asp-append-version="true"></script>
+    @* Renders page-specific scripts when provided. *@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

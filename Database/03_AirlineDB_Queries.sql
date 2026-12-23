@@ -3,6 +3,7 @@
 -- Parameters start with @ and are filled from C# (ADO.NET SqlParameter), never by joining strings.
 -- Q-numbers are used in the screens report. "T-SQL block" = several statements that run together in C#.
 -- Prices: the ticket fare is BaseFare x class factor (Economy 1, Business 2.8) x (1 - discount), worked out in C#.
+-- Switch to the AirlineDB database (run 01_AirlineDB_Create.sql first).
 USE AirlineDB;
 GO
 
@@ -31,13 +32,21 @@ SELECT COUNT(*) AS Used FROM Person WHERE Passport = @Passport;
 
 -- Q04 Sign up: create the account, the person, the passenger and the loyalty account (T-SQL block)
 -- Params: @Username, @PasswordHash, @Name, @Passport, @Contact
+-- Start the sign-up transaction.
 BEGIN TRANSACTION;
+-- Insert the new login account.
 INSERT INTO UserAccount (Username, PasswordHash, Role) VALUES (@Username, @PasswordHash, 'passenger');
+-- Capture the generated UserID.
 DECLARE @NewUserID INT = SCOPE_IDENTITY();
+-- Insert the person linked to the new account.
 INSERT INTO Person (Name, Passport, Contact, UserID) VALUES (@Name, @Passport, @Contact, @NewUserID);
+-- Capture the generated PersonID.
 DECLARE @NewPersonID INT = SCOPE_IDENTITY();
+-- Make the person a passenger.
 INSERT INTO Passenger (PersonID) VALUES (@NewPersonID);
+-- Open a loyalty account with zero miles.
 INSERT INTO LoyaltyAccount (PassengerID, MilesBalance) VALUES (@NewPersonID, 0);
+-- Commit the four inserts together.
 COMMIT TRANSACTION;
 
 -- Q05 Change password (the old password is checked in C# with Q01 first)
@@ -46,10 +55,15 @@ UPDATE UserAccount SET PasswordHash = @NewPasswordHash WHERE UserID = @UserID;
 
 -- Q06 Staff or admin who wants to fly: add the passport once and create the passenger rows (T-SQL block)
 -- Params: @PersonID, @Passport
+-- Start the passenger upgrade transaction.
 BEGIN TRANSACTION;
+-- Set the passport once, only if the person has none.
 UPDATE Person SET Passport = @Passport WHERE PersonID = @PersonID AND Passport IS NULL;
+-- Make the existing person a passenger.
 INSERT INTO Passenger (PersonID) VALUES (@PersonID);
+-- Open a loyalty account with zero miles.
 INSERT INTO LoyaltyAccount (PassengerID, MilesBalance) VALUES (@PersonID, 0);
+-- Commit all three changes together.
 COMMIT TRANSACTION;
 
 -- Q07 My account page
@@ -130,19 +144,30 @@ WHERE l.PassengerID = @PassengerID;
 -- transaction is rolled back. Staff use the same block for a counter booking (@PassengerID = the customer).
 -- Params: @PassengerID, @FlightID, @SeatNumber, @FarePaid, @Total, @Method, @LoyaltyID, @EntryNo,
 --         @MilesSpent, @MilesEarned, @Note
+-- Start the booking transaction.
 BEGIN TRANSACTION;
+-- Create the booking.
 INSERT INTO Booking (PassengerID) VALUES (@PassengerID);
+-- Capture the generated BookingID.
 DECLARE @BookingID INT = SCOPE_IDENTITY();
 
+-- Create the ticket for the chosen seat.
 INSERT INTO Ticket (FarePaid, BookingID, FlightID, SeatNumber) VALUES (@FarePaid, @BookingID, @FlightID, @SeatNumber);
+-- Capture the generated TicketID.
 DECLARE @TicketID INT = SCOPE_IDENTITY();
+-- Create the bag tag from the TicketID.
 INSERT INTO Baggage (TagNumber, TicketID) VALUES ('AR' + RIGHT('0000000' + CAST(@TicketID AS NVARCHAR(10)), 7), @TicketID);
 
+-- Record the payment.
 INSERT INTO Payment (Amount, Method, BookingID) VALUES (@Total, @Method, @BookingID);
+-- Deduct spent miles from the history when any were used.
 IF @MilesSpent > 0
     INSERT INTO LoyaltyMiles (LoyaltyID, EntryNo, Miles, Note) VALUES (@LoyaltyID, @EntryNo, -@MilesSpent, @Note);
+-- Record the earned miles in the history.
 INSERT INTO LoyaltyMiles (LoyaltyID, EntryNo, Miles, Note) VALUES (@LoyaltyID, @EntryNo + 1, @MilesEarned, @Note);
+-- Apply the miles change to the balance.
 UPDATE LoyaltyAccount SET MilesBalance = MilesBalance - @MilesSpent + @MilesEarned WHERE LoyaltyID = @LoyaltyID;
+-- Commit the whole booking.
 COMMIT TRANSACTION;
 
 -- Q17 My bookings (upcoming and past) with every ticket
@@ -170,20 +195,28 @@ FROM Ticket WHERE BookingID = @BookingID AND Status <> 'cancelled';
 -- Q19 Cancel a booking: only the owner, only before departure (T-SQL block)
 -- Frees the seats (cancelled tickets leave the unique index), records the refund as a negative payment
 -- and gives the miles back. Params: @BookingID, @PassengerID, @LoyaltyID, @EntryNo, @MilesChange, @Note
+-- Start the cancellation transaction.
 BEGIN TRANSACTION;
+-- Cancel the booking only if owned, confirmed, and not yet departed.
 UPDATE Booking SET Status = 'cancelled'
 WHERE BookingID = @BookingID AND PassengerID = @PassengerID AND Status = 'confirmed'
   AND NOT EXISTS (SELECT 1 FROM Ticket t JOIN Flight f ON f.FlightID = t.FlightID
                   WHERE t.BookingID = @BookingID AND f.DepartureDateTime <= SYSDATETIME());
+-- Continue only when the booking was cancelled.
 IF @@ROWCOUNT = 1
 BEGIN
+-- Cancel the booking's tickets to free their seats.
     UPDATE Ticket SET Status = 'cancelled' WHERE BookingID = @BookingID;
+-- Record the refund as a negative payment.
     INSERT INTO Payment (Amount, Method, BookingID)
     SELECT -SUM(Amount), MIN(Method), BookingID FROM Payment WHERE BookingID = @BookingID GROUP BY BookingID;
+-- Write the miles reversal to the history.
     INSERT INTO LoyaltyMiles (LoyaltyID, EntryNo, Miles, Note) VALUES (@LoyaltyID, @EntryNo, @MilesChange, @Note);
+-- Apply the miles reversal without going below zero.
     UPDATE LoyaltyAccount SET MilesBalance = CASE WHEN MilesBalance + @MilesChange < 0 THEN 0 ELSE MilesBalance + @MilesChange END
     WHERE LoyaltyID = @LoyaltyID;
 END;
+-- Commit the cancellation.
 COMMIT TRANSACTION;
 
 -- Q20 Change seat inside the same class (passenger: @PassengerID = own id, staff: NULL) (T-SQL block)
@@ -325,12 +358,19 @@ WHERE u.Username = @Username;
 
 -- Q40 Create a staff or admin account (T-SQL block)
 -- Params: @Username, @PasswordHash, @Role, @Name, @Contact, @Position
+-- Start the staff account transaction.
 BEGIN TRANSACTION;
+-- Insert the staff or admin login account.
 INSERT INTO UserAccount (Username, PasswordHash, Role) VALUES (@Username, @PasswordHash, @Role);
+-- Capture the generated UserID.
 DECLARE @StaffUserID INT = SCOPE_IDENTITY();
+-- Insert the person linked to the new account.
 INSERT INTO Person (Name, Contact, UserID) VALUES (@Name, @Contact, @StaffUserID);
+-- Capture the generated PersonID.
 DECLARE @StaffPersonID INT = SCOPE_IDENTITY();
+-- Insert the employee row with its position.
 INSERT INTO Employee (PersonID, Position) VALUES (@StaffPersonID, @Position);
+-- Commit all three inserts together.
 COMMIT TRANSACTION;
 
 -- Q41 All accounts

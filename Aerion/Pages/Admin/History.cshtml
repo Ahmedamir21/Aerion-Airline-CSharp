@@ -1,9 +1,13 @@
 @page
 @model Aerion.Pages.Admin.HistoryModel
+@* Sets the page title for booking history. *@
 @{ ViewData["Title"] = "History"; }
+@* Panel showing bookings and cancellations with a status filter. *@
 <div class="section-panel">
     <h2><i class="fas fa-clock-rotate-left"></i> Bookings and cancellations</h2>
+    @* Filter form for narrowing history by booking status. *@
     <form method="get" class="toolbar">
+        @* Status dropdown with all, confirmed, and cancelled options. *@
         <div class="form-group">
             <label for="status">Status</label>
             <select id="status" name="status">
@@ -12,13 +16,16 @@
                 <option value="cancelled" selected="@(Model.Status == "cancelled")">Cancelled</option>
             </select>
         </div>
+        @* Applies the selected status filter. *@
         <button type="submit" class="btn-primary">Filter</button>
     </form>
+    @* Table of booking records with passenger, flight, amount, and ticket details. *@
     <table>
         <thead><tr><th>#</th><th>Passenger</th><th>Flight</th><th>Booked</th><th>Amount</th><th>Status</th><th>Tickets</th></tr></thead>
         <tbody>
         @foreach (var r in Model.Rows)
         {
+            // Renders one booking record row.
             <tr><td>@r.Id</td><td>@r.Passenger</td><td>@r.Flight</td><td>@r.Booked.ToString("dd MMM yyyy HH:mm")</td><td>$@r.Amount.ToString("N2")</td><td>@r.Status</td><td>@r.Tickets</td></tr>
         }
         </tbody>

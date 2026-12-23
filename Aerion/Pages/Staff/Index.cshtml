@@ -1,38 +1,53 @@
 @page
 @model Aerion.Pages.Staff.IndexModel
+@* Sets the page title for the staff counter. *@
 @{ ViewData["Title"] = "Counter"; }
+@* Staff counter panel for finding bookings and managing check-in, seats, and bags. *@
 <div class="section-panel">
     <h2><i class="fas fa-id-badge"></i> Counter</h2>
+    @* Search form for locating a booking by number or passenger name. *@
     <form method="get" class="toolbar">
+        @* Search input for booking number or passenger name. *@
         <div class="form-group">
             <label for="q">Booking number or passenger name</label>
             <input id="q" name="q" value="@Model.Q" />
         </div>
+        @* Submits the booking search. *@
         <button type="submit" class="btn-primary">Find booking</button>
+        @* Link to start a new passenger booking from the search page. *@
         <a class="btn-secondary" asp-page="/Search">Book for a passenger</a>
     </form>
 
+    @* Matching bookings table shown when the search returns rows. *@
     @if (Model.Rows.Count > 0)
     {
+        // Table of matching bookings with check-in, seat, and baggage controls.
         <table>
             <thead><tr><th>Booking</th><th>Passenger</th><th>Flight</th><th>Departs</th><th>Seat</th><th>Ticket</th><th>Bag</th></tr></thead>
             <tbody>
+            @* Renders one row per matching booking. *@
             @foreach (var r in Model.Rows)
             {
+                // Booking row with ticket and baggage actions.
                 <tr>
                     <td>#@r.BookingId</td><td>@r.Passenger</td><td>@r.Flight</td><td>@r.Dep.ToString("dd MMM HH:mm")</td><td>@r.Seat</td>
                     <td>
+                        @* Ticket status and actions such as check-in and seat change. *@
                         <div class="cell-actions">
                             <span>@r.Status</span>
+                            @* Check-in is available only for issued tickets on confirmed bookings. *@
                             @if (r.Status == "issued" && r.BookingStatus == "confirmed")
                             {
+                                // Form to check in this passenger.
                                 <form method="post" asp-page-handler="CheckIn" class="inline-form">
                                     <input type="hidden" name="ticketId" value="@r.TicketId" /><input type="hidden" name="q" value="@Model.Q" />
                                     <button type="submit" class="btn-small">Check in</button>
                                 </form>
                             }
+                            @* Seat changes are available for tickets that are not cancelled. *@
                             @if (r.Status != "cancelled")
                             {
+                                // Form to move the passenger to a new seat.
                                 <form method="post" asp-page-handler="MoveSeat" class="inline-form">
                                     <input type="hidden" name="ticketId" value="@r.TicketId" /><input type="hidden" name="q" value="@Model.Q" />
                                     <input name="seat" size="4" placeholder="12A" aria-label="New seat" />
@@ -42,8 +57,10 @@
                         </div>
                     </td>
                     <td>
+                        @* Baggage controls shown when the booking has a bag. *@
                         @if (r.BagId != null)
                         {
+                            // Form to update bag weight, location, and status.
                             <form method="post" asp-page-handler="Bag" class="inline-form">
                                 <input type="hidden" name="bagId" value="@r.BagId" /><input type="hidden" name="q" value="@Model.Q" />
                                 <span>@r.BagTag</span>

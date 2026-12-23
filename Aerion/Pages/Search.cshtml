@@ -1,12 +1,18 @@
 @page
 @model SearchModel
+@* Sets the page title for flight search. *@
 @{ ViewData["Title"] = "Search flights"; }
+@* Search page container with the flight search form. *@
 <div class="search-container">
+    @* Flight search card with origin, destination, and date filters. *@
     <div class="search-box">
         <h2><i class="fas fa-search"></i> Search Flights</h2>
         <p class="muted">Pick where you want to go. Departure airport and date are optional; we show the nearest flights first.</p>
+        @* GET form that submits the search filters. *@
         <form method="get" class="search-form">
+            @* Origin and destination selectors. *@
             <div class="form-row">
+                @* Optional origin airport selector. *@
                 <div class="form-group">
                     <label>From <small>(optional)</small></label>
                     <select name="origin">
@@ -14,6 +20,7 @@
                         @foreach (var a in Model.Airports) { <option value="@a.Code" selected="@(Model.Origin == a.Code)">@a.City (@a.Code)</option> }
                     </select>
                 </div>
+                @* Destination airport selector. *@
                 <div class="form-group">
                     <label>To</label>
                     <select name="destination">
@@ -22,26 +29,33 @@
                     </select>
                 </div>
             </div>
+            @* Optional departure date filter. *@
             <div class="form-group">
                 <label>Departure date <small>(optional)</small></label>
                 <input type="date" name="date" value="@(Model.Date?.ToString("yyyy-MM-dd"))">
             </div>
+            @* Runs the flight search. *@
             <button type="submit" class="btn-search"><i class="fas fa-search"></i> Find flights</button>
         </form>
     </div>
 </div>
 
+@* Results section shown only after a search is submitted. *@
 @if (Model.Searched)
 {
+    // Wrapper for the results header and either the table or empty state.
     <div class="search-results">
+        @* Results heading with a notice when nearest flights are shown instead. *@
         <div class="results-header">
             <h2><i class="fas fa-plane-departure"></i> Search Results</h2>
+            @* Explains that nearby flights are shown because no flights matched the chosen date. *@
             @if (Model.Fallback)
             {
                 <p class="muted">No flights on that day, so these are the nearest ones we have.</p>
             }
         </div>
 
+        @* Empty state shown when no flights match the search. *@
         @if (Model.Flights.Count == 0)
         {
             <div class="no-results-found">
@@ -52,7 +66,9 @@
         }
         else
         {
+            // Otherwise renders the table of matching flights.
             <div class="results-table">
+                @* Table of matching flights with route, times, fares, free seats, and booking link. *@
                 <table>
                     <thead>
                         <tr>
@@ -61,8 +77,10 @@
                         </tr>
                     </thead>
                     <tbody>
+                    @* Renders one row per matching flight. *@
                     @foreach (var f in Model.Flights)
                     {
+                        // Flight row with schedule, fares, and a booking link.
                         <tr class="result-row">
                             <td><strong>@f.Number</strong><br><span class="status-badge @AppPage.StatusClass(f.Status)">@f.Status</span></td>
                             <td>@f.From &rarr; @f.To</td>

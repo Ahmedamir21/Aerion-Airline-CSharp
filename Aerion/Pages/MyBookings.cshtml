@@ -1,35 +1,45 @@
 @page
 @model MyBookingsModel
+@* Sets the page title for the bookings page. *@
 @{ ViewData["Title"] = "My bookings"; }
+@* Panel listing upcoming bookings and their available actions. *@
 <div class="section-panel">
     <h2><i class="fas fa-ticket"></i> Upcoming</h2>
+    @* Empty state shown when there are no upcoming bookings. *@
     @if (Model.Upcoming.Count == 0)
     {
         <div class="no-upcoming"><i class="fas fa-plane"></i><p>No upcoming bookings.</p><a asp-page="/Search" class="btn-primary">Find a flight</a></div>
     }
     else
     {
+        // Table of upcoming bookings with change-seat and cancel controls.
         <table>
             <thead><tr><th>Booking</th><th>Flight</th><th>Route</th><th>Departs</th><th>Seat</th><th>Paid</th><th></th></tr></thead>
             <tbody>
+            @* Renders one row per upcoming booking. *@
             @foreach (var b in Model.Upcoming)
             {
+                // Upcoming booking row with flight details and actions.
                 <tr>
                     <td>#@b.Id</td><td>@b.Flight</td><td>@b.Route</td>
                     <td>@b.Dep.ToString("ddd dd MMM, HH:mm")</td><td>@b.Seat</td><td>$@b.Paid.ToString("N2")</td>
                     <td>
+                        @* Actions to change seats or cancel this booking. *@
                         <div class="cell-actions">
                             <a class="btn-small" asp-page="/MyBookings" asp-route-changeTicket="@b.TicketId">Change seat</a>
+                            @* Form to cancel this booking after a confirmation prompt. *@
                             <form method="post" asp-page-handler="Cancel" asp-route-id="@b.Id" class="inline-form" onsubmit="return confirm('Cancel this booking?')">
                                 <button type="submit" class="btn-small btn-danger">Cancel</button>
                             </form>
                         </div>
                     </td>
                 </tr>
+                // Shows the seat picker under the booking being changed.
                 @if (Model.ChangeTicket == b.TicketId)
                 {
                     <tr>
                         <td colspan="7">
+                            @* Form to move the ticket to a newly selected free seat. *@
                             <form method="post" asp-page-handler="Change" class="inline-form">
                                 <input type="hidden" name="ticketId" value="@b.TicketId" />
                                 <select name="seat">@foreach (var s in Model.FreeSeats) { <option>@s</option> }</select>
@@ -43,13 +53,17 @@
         </table>
     }
 </div>
+@* Panel listing past bookings for the history view. *@
 <div class="section-panel">
     <h2><i class="fas fa-clock-rotate-left"></i> History</h2>
+    @* Table of past bookings with flight, date, seat, and status. *@
     <table>
         <thead><tr><th>Booking</th><th>Flight</th><th>Route</th><th>Date</th><th>Seat</th><th>Status</th></tr></thead>
         <tbody>
+        @* Renders one row per past booking. *@
         @foreach (var b in Model.Past)
         {
+            // Past booking row with its final status.
             <tr><td>#@b.Id</td><td>@b.Flight</td><td>@b.Route</td><td>@b.Dep.ToString("dd MMM yyyy")</td><td>@b.Seat</td><td>@b.Status</td></tr>
         }
         </tbody>

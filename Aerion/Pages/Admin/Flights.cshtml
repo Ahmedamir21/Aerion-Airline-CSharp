@@ -1,38 +1,51 @@
 @page
 @model Aerion.Pages.Admin.FlightsModel
+@* Sets the page title for flight management. *@
 @{ ViewData["Title"] = "Flights"; }
+@* Flight editor panel for adding a new flight or editing an existing one. *@
 <div class="section-panel">
     <h2><i class="fas fa-plane"></i> @(Model.EditId == null ? "Add a flight" : "Edit flight")</h2>
+    @* Form that posts the flight schedule details. *@
     <form method="post">
+        @* Carries the edited flight id when editing an existing flight. *@
         <input type="hidden" asp-for="EditId" />
+        @* Route selector for the flight. *@
         <div class="form-group">
             <label for="route">Route</label>
             <select asp-for="RouteId" id="route">@foreach (var r in Model.Routes) { <option value="@r.Id">@r.Text</option> }</select>
         </div>
+        @* Aircraft and flight number fields. *@
         <div class="form-row">
+            @* Aircraft selector, disabled while editing an existing flight. *@
             <div class="form-group">
                 <label for="aircraft">Aircraft</label>
                 <select asp-for="AircraftId" id="aircraft" disabled="@(Model.EditId != null)">@foreach (var a in Model.Aircraft) { <option value="@a.Id">@a.Text (@a.Seats seats)</option> }</select>
             </div>
+            @* Flight number input. *@
             <div class="form-group">
                 <label for="number">Flight number</label>
                 <input asp-for="FlightNumber" id="number" />
             </div>
         </div>
+        @* Departure and arrival date-time fields. *@
         <div class="form-row">
             <div class="form-group"><label for="dep">Departure</label><input asp-for="Departure" id="dep" type="datetime-local" /></div>
             <div class="form-group"><label for="arr">Arrival</label><input asp-for="Arrival" id="arr" type="datetime-local" /></div>
         </div>
+        @* Saves the flight details. *@
         <button type="submit" class="btn-primary">Save</button>
     </form>
 </div>
+@* Panel listing every scheduled flight. *@
 <div class="section-panel">
     <h2><i class="fas fa-list"></i> All flights</h2>
+    @* Table of flights with route, times, aircraft, status, and edit link. *@
     <table>
         <thead><tr><th>Flight</th><th>Route</th><th>Departs</th><th>Arrives</th><th>Aircraft</th><th>Status</th><th></th></tr></thead>
         <tbody>
         @foreach (var f in Model.Flights)
         {
+            // Renders one flight row with its status badge and edit link.
             <tr>
                 <td><strong>@f.Number</strong></td><td>@f.Route</td><td>@f.Dep.ToString("dd MMM HH:mm")</td><td>@f.Arr.ToString("dd MMM HH:mm")</td>
                 <td>@f.Plane</td><td><span class="status-badge @AppPage.StatusClass(f.Status)">@f.Status</span></td>

@@ -1,17 +1,23 @@
 @page
 @model AccountModel
+@* Sets the page title for the loyalty miles view. *@
 @{ ViewData["Title"] = "Miles"; }
+@* Loyalty miles panel showing the balance, earning rule, and history. *@
 <div class="section-panel">
     <h2><i class="fas fa-medal"></i> Loyalty miles</h2>
+    @* Summary card with the passenger's available miles balance. *@
     <div class="dashboard-stats stat-grid">
         <div class="stat-card"><div class="stat-number">@Model.Balance</div><div class="stat-label">Miles available</div></div>
     </div>
+    @* Explains how miles convert into booking discounts. *@
     <p class="muted">Every @BookingService.MilesPerDiscount miles gives @BookingService.DiscountPerUnit% off a booking (up to @(BookingService.MaxDiscountUnits * BookingService.DiscountPerUnit)%).</p>
+    @* Table of mileage history entries with date, amount, and reason. *@
     <table>
         <thead><tr><th>Date</th><th>Miles</th><th>Reason</th></tr></thead>
         <tbody>
         @foreach (var h in Model.History)
         {
+            // Renders one mile transaction row with a signed amount.
             <tr><td>@h.When.ToString("dd MMM yyyy HH:mm")</td><td>@(h.Miles > 0 ? "+" : "")@h.Miles</td><td>@h.Reason</td></tr>
         }
         </tbody>

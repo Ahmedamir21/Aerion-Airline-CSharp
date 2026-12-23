@@ -1,8 +1,12 @@
 @page
 @model ErrorModel
+@* Sets the page title for the error view. *@
 @{ ViewData["Title"] = "Error"; }
+@* Generic error panel with a message and a link back home. *@
 <div class="section-panel narrow-panel">
     <h2><i class="fas fa-triangle-exclamation"></i> Something went wrong</h2>
+    @* Friendly explanation shown for failed requests. *@
     <p class="muted">The request could not be completed. Go back and try again.</p>
+    @* Link back to the home page. *@
     <a asp-page="/Index" class="btn-primary">Home</a>
 </div>

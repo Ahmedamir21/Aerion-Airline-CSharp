@@ -2,6 +2,7 @@
    One accent (cobalt), cool neutrals, light and dark tokens.
    Radius: 8px controls, 14px panels. Motion on transform/opacity only. */
 
+/* Geist variable font for interface text. */
 @font-face {
     font-family: "Geist";
     src: url("https://cdn.jsdelivr.net/fontsource/fonts/geist:vf@latest/latin-wght-normal.woff2") format("woff2");
@@ -9,6 +10,7 @@
     font-style: normal;
     font-display: swap;
 }
+/* Geist Mono variable font for numbers and codes. */
 @font-face {
     font-family: "Geist Mono";
     src: url("https://cdn.jsdelivr.net/fontsource/fonts/geist-mono:vf@latest/latin-wght-normal.woff2") format("woff2");
@@ -17,6 +19,7 @@
     font-display: swap;
 }
 
+/* Light theme color, shadow, radius, motion and font tokens. */
 :root {
     color-scheme: light;
     --bg: #f2f4f9;
@@ -45,6 +48,7 @@
     --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
+/* Dark theme token overrides. */
 [data-theme="dark"] {
     color-scheme: dark;
     --bg: #0a0f17;
@@ -68,9 +72,11 @@
 }
 
 /* ============ Base ============ */
+/* Reset box sizing across all elements. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 
+/* Page shell with space for the fixed nav and sticky footer layout. */
 body {
     margin: 0;
     padding-top: var(--nav-h);
@@ -84,11 +90,14 @@ body {
     display: flex;
     flex-direction: column;
 }
+/* Let main expand so the footer stays at the bottom. */
 main { flex: 1 0 auto; }
+/* Basic resets for links, lists and images. */
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; margin: 0; padding: 0; }
 img { max-width: 100%; height: auto; }
 
+/* Shared heading scale, weight and spacing. */
 h1, h2, h3, h4 {
     margin: 0 0 0.6rem;
     font-weight: 600;
@@ -100,10 +109,12 @@ h1 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.05rem; }
 h4 { font-size: 1rem; }
+/* Base text colors for paragraphs, strong text and small print. */
 p { margin: 0 0 0.8rem; color: var(--ink-2); }
 strong { color: var(--ink); font-weight: 600; }
 small { color: var(--muted); }
 
+/* Centered page container. */
 .container {
     width: 100%;
     max-width: 1200px;
@@ -111,10 +122,12 @@ small { color: var(--muted); }
     padding: 2rem 24px 4rem;
 }
 
+/* Visible keyboard focus ring and accent selection color. */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 ::selection { background: var(--accent); color: var(--on-accent); }
 
 /* ============ Navigation ============ */
+/* Fixed translucent navigation bar with backdrop blur. */
 .main-nav {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -125,6 +138,7 @@ small { color: var(--muted); }
     backdrop-filter: saturate(160%) blur(14px);
     border-bottom: 1px solid var(--line);
 }
+/* Centered inner nav row. */
 .nav-container {
     height: 100%;
     max-width: 1200px;
@@ -134,6 +148,7 @@ small { color: var(--muted); }
     align-items: center;
     gap: 2rem;
 }
+/* Brand logo and icon badge. */
 .nav-logo {
     display: inline-flex;
     align-items: center;
@@ -152,7 +167,9 @@ small { color: var(--muted); }
     color: var(--on-accent);
     font-size: 0.9rem;
 }
+/* Right-aligned nav links. */
 .nav-links { display: flex; align-items: center; gap: 0.25rem; margin-left: auto; }
+/* Pill-style nav links with hover background. */
 .nav-links a {
     display: block;
     padding: 0.45rem 0.85rem;
@@ -162,6 +179,7 @@ small { color: var(--muted); }
     transition: background-color 0.2s, color 0.2s;
 }
 .nav-links a:hover { background: var(--surface-2); color: var(--ink); }
+/* Theme toggle button in the navigation bar. */
 .theme-toggle-container { display: block !important; }
 .theme-toggle {
     display: inline-grid;
@@ -178,6 +196,7 @@ small { color: var(--muted); }
 .theme-toggle:active { transform: scale(0.96); }
 
 /* ============ Flash ============ */
+/* Stack of flash messages and base message box. */
 .flash-messages { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
 .flash {
     padding: 0.8rem 1rem;
@@ -187,10 +206,12 @@ small { color: var(--muted); }
     font-size: 0.92rem;
     color: var(--ink);
 }
+/* Success, error, warning and info flash variants. */
 .flash-success { background: var(--ok-bg); color: var(--ok-fg); border-color: transparent; }
 .flash-error, .flash-danger { background: var(--bad-bg); color: var(--bad-fg); border-color: transparent; }
 .flash-warning { background: var(--warn-bg); color: var(--warn-fg); border-color: transparent; }
 .flash-info, .flash-message { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+/* Inline error message box. */
 .error-message {
     background: var(--bad-bg); color: var(--bad-fg);
     padding: 0.75rem 1rem; margin-bottom: 1rem;
@@ -198,6 +219,7 @@ small { color: var(--muted); }
 }
 
 /* ============ Buttons ============ */
+/* Shared pill button base styles. */
 .btn, .btn-primary, .btn-secondary, .btn-success, .btn-warning, .btn-danger,
 .btn-submit, .btn-search, .btn-view, .btn-action, .btn-cancel, .btn-small {
     display: inline-flex;
@@ -215,25 +237,35 @@ small { color: var(--muted); }
     cursor: pointer;
     transition: background-color 0.2s, border-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s;
 }
+/* Accent buttons and their hover lift. */
 .btn-primary, .btn-submit, .btn-search, .btn-view, .btn-action, .btn-success { background: var(--accent); color: var(--on-accent); }
 .btn-primary:hover, .btn-submit:hover, .btn-search:hover, .btn-view:hover, .btn-action:hover, .btn-success:hover { background: var(--accent-hover); transform: translateY(-1px); }
+/* Secondary button styling. */
 .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
 .btn-secondary:hover { background: var(--surface-2); transform: translateY(-1px); }
+/* Danger and cancel buttons. */
 .btn-danger, .btn-cancel { background: var(--bad-bg); color: var(--bad-fg); }
 .btn-danger:hover, .btn-cancel:hover { transform: translateY(-1px); filter: brightness(0.97); }
+/* Warning button variant. */
 .btn-warning { background: var(--warn-bg); color: var(--warn-fg); }
+/* Small button variant with subtle hover. */
 .btn-small { padding: 0.4rem 0.8rem; font-size: 0.82rem; background: var(--surface-2); color: var(--ink); }
 .btn-small:hover { background: var(--accent-soft); color: var(--accent); }
+/* Full-width submit and search buttons. */
 .btn-submit, .btn-search { width: 100%; padding: 0.8rem 1rem; margin-top: 0.5rem; }
+/* Inline icon and link-style buttons. */
 .btn-icon { display: inline-flex; align-items: center; color: var(--accent); font-size: 0.88rem; }
 .btn-link { color: var(--accent); font-size: 0.9rem; font-weight: 550; }
 .btn-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Pressed and disabled button states. */
 button:active, .btn-primary:active, .btn-secondary:active, .btn-small:active { transform: scale(0.98); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 
 /* ============ Forms ============ */
+/* Form labels and their icons. */
 label { display: block; margin: 1rem 0 0.4rem; font-size: 0.88rem; font-weight: 550; color: var(--ink); }
 label i { margin-right: 0.4rem; color: var(--muted); }
+/* Shared text input, select and textarea styling. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea {
     width: 100%;
     padding: 0.7rem 0.85rem;
@@ -245,23 +277,30 @@ input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, t
     border-radius: var(--r-control);
     transition: border-color 0.2s, box-shadow 0.2s;
 }
+/* Hover border tint for form controls. */
 input:not([type="checkbox"]):not([type="radio"]):hover, select:hover, textarea:hover { border-color: color-mix(in srgb, var(--ink) 25%, var(--line)); }
+/* Accent focus ring for form controls. */
 input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
 }
+/* Muted placeholder text. */
 input::placeholder { color: var(--muted); }
+/* Form layout helpers and help text. */
 .form-group { margin-bottom: 1rem; }
 .form-group label { margin-top: 0; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .help-text { font-size: 0.84rem; color: var(--muted); }
+/* Bordered fieldset and legend grouping. */
 fieldset { margin: 1.25rem 0; padding: 0.25rem 1rem 1rem; border: 1px solid var(--line); border-radius: var(--r-control); }
 legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--ink-2); }
+/* Constrain simple panel forms. */
 .section-panel form { max-width: 520px; }
 .section-panel form button[type="submit"] { margin-top: 1.25rem; }
 
 /* ============ Status badges ============ */
+/* Shared pill badge base. */
 [class^="status-"], .status-badge, .booking-status, .role-badge, .warning-badge {
     display: inline-flex;
     align-items: center;
@@ -275,14 +314,19 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     color: var(--ink-2);
     white-space: nowrap;
 }
+/* Positive status badge colors. */
 .status-on_time, .status-on-time, .status-scheduled, .status-arrived, .status-active, .booking-status.confirmed { background: var(--ok-bg); color: var(--ok-fg); }
+/* Warning status badge colors. */
 .status-delayed, .status-boarding, .booking-status.pending, .warning-badge { background: var(--warn-bg); color: var(--warn-fg); }
+/* Cancelled status badge colors. */
 .status-cancelled, .booking-status.cancelled { background: var(--bad-bg); color: var(--bad-fg); }
+/* Role badge color variants. */
 .role-badge.passenger { background: var(--accent-soft); color: var(--accent); }
 .role-badge.staff { background: var(--warn-bg); color: var(--warn-fg); }
 .role-badge.admin { background: var(--bad-bg); color: var(--bad-fg); }
 
 /* ============ Landing ============ */
+/* Landing hero section with soft accent glow background. */
 .landing-hero {
     position: relative;
     margin: -2rem -24px 0;
@@ -292,6 +336,7 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     align-items: center;
     background: radial-gradient(60% 70% at 85% 20%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg);
 }
+/* Two-column hero layout: text left, illustration right. */
 .hero-content {
     width: 100%;
     max-width: 1200px;
@@ -302,6 +347,7 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     align-items: center;
     gap: 3rem;
 }
+/* Hero headline sizing and spacing. */
 .hero-text h1 {
     font-size: clamp(2.25rem, 4.6vw, 3.6rem);
     font-weight: 620;
@@ -310,9 +356,11 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     margin-bottom: 1.1rem;
     max-width: 14ch;
 }
+/* Hero subtitle and action row. */
 .hero-subtitle { font-size: 1.12rem; max-width: 46ch; color: var(--ink-2); margin-bottom: 1.75rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .hero-actions .btn-primary, .hero-actions .btn-secondary { padding: 0.8rem 1.4rem; font-size: 0.97rem; }
+/* Hero route illustration with floating plane badge. */
 .hero-image { position: relative; color: var(--accent); justify-self: end; width: 100%; max-width: 520px; }
 .hero-image svg { display: block; width: 100%; height: auto; overflow: visible; }
 .route-track { stroke: var(--line); }
@@ -333,6 +381,7 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     color: var(--accent);
     font-size: 1.15rem;
 }
+/* Three-column feature list below the hero. */
 .hero-features { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
 .feature { padding: 1.75rem 1.5rem 1.75rem 0; }
 .feature + .feature { padding-left: 1.5rem; border-left: 1px solid var(--line); }
@@ -341,9 +390,12 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
 .feature p { margin: 0; font-size: 0.93rem; color: var(--muted); }
 
 /* ============ Roles ============ */
+/* Roles section heading and spacing. */
 .user-roles { padding: 4rem 0 1rem; }
 .user-roles > h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: 1.5rem; }
+/* Two-column roles grid with the passenger card spanning two rows. */
 .roles-grid { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-areas: "passenger staff" "passenger admin"; gap: 1.25rem; }
+/* Base role card surface with hover lift. */
 .role-card {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -352,9 +404,11 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.2s;
 }
 .role-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--accent) 35%, var(--line)); }
+/* Passenger card accent fill; staff and admin stay on surface. */
 .role-card.passenger { grid-area: passenger; background: var(--accent); border-color: transparent; padding: 2.25rem; }
 .role-card.staff { grid-area: staff; }
 .role-card.admin { grid-area: admin; }
+/* Role icon badge and bullet list items. */
 .role-icon {
     display: inline-grid;
     place-items: center;
@@ -367,12 +421,14 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
 }
 .role-card li { position: relative; padding: 0.35rem 0 0.35rem 1.4rem; font-size: 0.95rem; color: var(--ink-2); }
 .role-card li::before { content: ""; position: absolute; left: 0; top: 0.85rem; width: 8px; height: 8px; border-radius: 2px; background: var(--accent); }
+/* Light-on-accent overrides for the passenger card. */
 .role-card.passenger h3, .role-card.passenger li { color: var(--on-accent); }
 .role-card.passenger h3 { font-size: 1.4rem; }
 .role-card.passenger li::before { background: var(--on-accent); opacity: 0.8; }
 .role-card.passenger .role-icon { background: color-mix(in srgb, var(--on-accent) 18%, transparent); color: var(--on-accent); }
 
 /* ============ Auth ============ */
+/* Two-column auth card with aside and form. */
 .auth-container {
     max-width: 920px;
     margin: 2rem auto 0;
@@ -384,6 +440,7 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     box-shadow: var(--shadow);
     overflow: hidden;
 }
+/* Accent aside panel with reversed text colors. */
 .auth-aside {
     padding: 2.5rem;
     display: flex;
@@ -393,9 +450,11 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     color: var(--on-accent);
     background: radial-gradient(90% 60% at 0% 0%, color-mix(in srgb, var(--on-accent) 16%, transparent), transparent 60%), var(--accent);
 }
+/* Aside heading, copy and icon sizing. */
 .auth-aside h2 { color: var(--on-accent); font-size: 1.7rem; max-width: 14ch; }
 .auth-aside p { color: color-mix(in srgb, var(--on-accent) 82%, transparent); margin: 0; max-width: 32ch; }
 .auth-aside i { font-size: 1.4rem; margin-bottom: auto; }
+/* Auth form panel, header and footer text. */
 .auth-box { padding: 2.5rem; }
 .auth-header { margin-bottom: 1.25rem; }
 .auth-header h2 { font-size: 1.5rem; margin: 0; }
@@ -404,10 +463,13 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
 .auth-footer p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 
 /* ============ Panels, search, tables ============ */
+/* Max-width wrappers for search, booking, dashboard and admin pages. */
 .search-container, .book-flight-container, .my-bookings-container, .passenger-dashboard, .staff-dashboard, .admin-dashboard { max-width: 1100px; margin: 0 auto; }
+/* Search card surface and heading. */
 .search-container { max-width: 680px; padding: 2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); box-shadow: var(--shadow); }
 .search-box h2 { display: flex; align-items: center; gap: 0.6rem; }
 .search-box h2 i { color: var(--accent); }
+/* Shared surface panels and cards. */
 .section-panel, .section-card, .report-card, .recent-activity, .loyalty-info, .loyalty-summary, .flight-info, .seat-selection, .booking-card, .results-summary {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -415,6 +477,7 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
     padding: 1.5rem;
     margin-bottom: 1.25rem;
 }
+/* Panel heading, list and link styles. */
 .section-panel { overflow-x: auto; }
 .section-panel h1 { margin-bottom: 1rem; }
 .section-panel h2 { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; }
@@ -423,9 +486,11 @@ legend { padding: 0 0.5rem; font-size: 0.85rem; font-weight: 600; color: var(--i
 .section-panel li:last-child { border-bottom: none; }
 .section-panel a:not([class]), main p a:not([class]), .back-link a { color: var(--accent); font-weight: 550; }
 .section-panel a:not([class]):hover, .back-link a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Compact results summary bar. */
 .results-summary { padding: 1rem 1.25rem; margin: 2rem 0 1rem; }
 .results-summary h3 { margin: 0; }
 
+/* Table base and header styling. */
 table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.92rem; }
 th {
     padding: 0.7rem 0.9rem;
@@ -438,75 +503,106 @@ th {
     border-bottom: 1px solid var(--line);
     white-space: nowrap;
 }
+/* Table body cells and row hover. */
 td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--line); color: var(--ink-2); vertical-align: middle; }
 td strong { color: var(--ink); }
 tbody tr { transition: background-color 0.15s; }
 tbody tr:hover { background: var(--surface-2); }
 tbody tr:last-child td { border-bottom: none; }
+/* Flight list card and borderless nested tables. */
 .flights-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); padding: 0.5rem 1rem 0.75rem; overflow-x: auto; }
 .flights-list table { margin: 0; }
 .section-panel .flights-list, .section-panel .flights-table { border: none; padding: 0; overflow-x: auto; }
+/* Empty-state messages with accent icons. */
 .no-results, .no-upcoming, .no-past, .no-loyalty, .empty-bookings { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
 .no-results i, .no-upcoming i, .no-past i, .empty-bookings i { display: block; margin-bottom: 0.9rem; font-size: 1.8rem; color: var(--accent); opacity: 0.7; }
+/* Back link spacing. */
 .back-link { margin-top: 2rem; }
 
 /* ============ Dashboards ============ */
+/* Dashboard header row with avatar, greeting and details. */
 .user-info, .staff-header, .admin-header { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 0 1.25rem; }
+/* Greeting text, accent icon and muted user details. */
 .user-greeting { flex: 1; display: flex; align-items: center; gap: 0.75rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
 .user-greeting i { color: var(--accent); font-size: 1.1rem; }
 .user-details { color: var(--muted); font-size: 0.88rem; }
+/* Staff and admin avatar badges. */
 .staff-avatar, .admin-avatar { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-control); background: var(--accent-soft); color: var(--accent); font-size: 1.15rem; }
+/* Staff and admin name blocks. */
 .staff-name h3, .admin-title h2 { margin: 0; }
 .staff-name p, .admin-title p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+/* Dashboard stat card grids. */
 .dashboard-stats, .staff-stats, .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+/* Stat card surface with hover lift. */
 .stat-card { display: block; padding: 1.25rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
 .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+/* Large mono stat number and label. */
 .stat-number { font-family: var(--mono); font-size: 2rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .stat-label { margin-top: 0.35rem; font-size: 0.82rem; color: var(--muted); }
+/* Admin quick-link sections grid. */
 .admin-sections { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
 .admin-sections .section-card { margin: 0; }
+/* Section card link lists. */
 .section-card ul { margin: 0; }
 .section-card li { padding: 0.4rem 0; }
 .section-card a { color: var(--accent); font-size: 0.93rem; font-weight: 550; }
 .section-card a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Full-width admin section headings. */
 .admin-section { margin-top: 2.5rem; }
 .admin-section > h2 { display: flex; align-items: center; gap: 0.6rem; }
 .admin-section > h2 i { color: var(--accent); }
+/* Reports grid and report card text. */
 .reports-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
 .report-card { margin: 0; }
 .report-card p { font-size: 0.92rem; }
+/* Activity feed rows. */
 .activity-item { padding: 0.7rem 0; border-bottom: 1px solid var(--line); font-size: 0.92rem; color: var(--ink-2); }
 .activity-item:last-child { border-bottom: none; }
 .activity-item small { margin-left: 0.5rem; }
+/* Bottom actions panel row. */
 .actions-panel { max-width: 1100px; margin: 1.5rem auto 0; padding-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; border-top: 1px solid var(--line); }
+/* Loyalty info panels and miles balance. */
 .loyalty-info, .loyalty-summary { background: var(--surface-2); border: none; margin: 0; }
+/* Miles balance readout. */
 .miles-balance { display: flex; flex-wrap: wrap; gap: 0.35rem 2rem; font-family: var(--mono); color: var(--ink); }
 .miles-balance span { display: block; }
 .loyalty-info .btn-view { margin-top: 1rem; }
 
 /* ============ Bookings ============ */
+/* My bookings heading and card grid. */
 .my-bookings-container > h2 { display: flex; align-items: center; gap: 0.6rem; margin: 1rem 0 0.5rem; }
 .my-bookings-container > h2 i { color: var(--accent); }
+/* Responsive grid of booking cards. */
 .bookings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+/* Booking card surface with hover lift. */
 .booking-card { margin: 0; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
 .booking-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+/* Booking header with id and status badge. */
 .booking-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .booking-id { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); }
+/* Route summary and flight detail chips. */
 .route-info { font-size: 0.92rem; color: var(--ink-2); }
 .flight-details { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0; }
 .flight-details span { font-size: 0.86rem; color: var(--muted); }
 .flight-details i { margin-right: 0.35rem; color: var(--accent); }
+/* Action button rows. */
 .booking-actions, .action-buttons, .results-actions, .seat-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 
 /* ============ Book flight / seat map ============ */
+/* Two-column booking layout: flight info and seat map. */
 .book-flight-container { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 1.25rem; align-items: start; }
+/* Flight info and seat selection panel headings. */
 .flight-info, .seat-selection { margin: 0; }
 .flight-info h2, .seat-selection h3 { display: flex; align-items: center; gap: 0.6rem; }
 .flight-info h2 i, .seat-selection h3 i { color: var(--accent); }
+/* Flight detail rows and status badge. */
 .flight-details-info { display: grid; gap: 0.55rem; font-size: 0.94rem; color: var(--ink-2); }
 .flight-status { margin-top: 1rem; }
+/* Warning badge with relaxed wrapping. */
 .warning-badge { padding: 0.45rem 0.85rem; border-radius: var(--r-control); text-transform: none; white-space: normal; }
+/* Scrollable grid of seat cells. */
 .seat-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 8px; margin: 1.25rem 0; max-height: 440px; overflow-y: auto; padding: 4px; }
+/* Seat cell base styles. */
 .seat-cell {
     display: grid; place-items: center;
     height: 40px;
@@ -520,22 +616,28 @@ tbody tr:last-child td { border-bottom: none; }
     cursor: pointer;
     transition: transform 0.2s var(--ease), background-color 0.2s, border-color 0.2s, color 0.2s;
 }
+/* Available, booked and selected seat states. */
 .seat-cell.available:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
 .seat-cell.booked { background: var(--surface-2); color: var(--muted); opacity: 0.6; cursor: not-allowed; text-decoration: line-through; }
 .seat-cell.selected { background: var(--accent); border-color: var(--accent); color: var(--on-accent); transform: scale(1.04); }
+/* Seat info controls, count and tooltip. */
 .seat-info select { max-width: 280px; }
 #selected-count { font-family: var(--mono); color: var(--accent); }
 .tooltip { position: absolute; z-index: 200; padding: 0.35rem 0.6rem; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: 0.78rem; pointer-events: none; }
 
 /* ============ Footer ============ */
+/* Footer bar and inner layout. */
 footer { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(--line); }
 .footer-container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+/* Footer link row. */
 .footer-links { display: flex; gap: 1.5rem; }
 .footer-links a { font-size: 0.88rem; color: var(--muted); }
 .footer-links a:hover { color: var(--ink); }
+/* Footer copyright line. */
 .footer-bottom p { margin: 0; font-size: 0.85rem; color: var(--muted); }
 
 /* ============ Responsive ============ */
+/* Tablet layout: stack hero, roles, admin sections, booking and auth columns. */
 @media (max-width: 900px) {
     .hero-content { grid-template-columns: 1fr; gap: 2rem; padding: 2.5rem 0; }
     .hero-image { justify-self: start; max-width: 420px; }
@@ -546,6 +648,7 @@ footer { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(-
     .auth-aside { min-height: 0; padding: 1.75rem; }
     .auth-aside i { margin-bottom: 1.5rem; }
 }
+/* Phone and small tablet spacing and single-column tweaks. */
 @media (max-width: 768px) {
     .container { padding: 1.5rem 16px 3rem; }
     .nav-container { padding: 0 16px; gap: 1rem; }
@@ -560,9 +663,11 @@ footer { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(-
 }
 
 /* ============ Motion ============ */
+/* Entrance keyframes for fade-up and route drawing. */
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
+/* Apply entrance animations only when motion is allowed. */
 @media (prefers-reduced-motion: no-preference) {
     .hero-text > * { animation: rise 0.8s var(--ease) both; }
     .hero-text > :nth-child(2) { animation-delay: 0.08s; }
@@ -574,6 +679,7 @@ footer { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(-
         .feature, .role-card, .report-card, .booking-card { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
     }
 }
+/* Disable animations and transitions for reduced-motion users. */
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
     .route-line { stroke-dasharray: none; stroke-dashoffset: 0; }
@@ -583,22 +689,27 @@ footer { flex-shrink: 0; background: var(--surface); border-top: 1px solid var(-
 /* ============================================================
    Aerion landing + shell refresh
    ============================================================ */
+/* Landing page width wrapper. */
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
+/* Accent call-to-action link in the navigation bar. */
 .nav-cta { background: var(--accent); color: var(--on-accent) !important; padding: 0.55rem 1.25rem !important; border-radius: 999px !important; font-weight: 550; }
 .nav-cta:hover { background: var(--accent-hover) !important; color: var(--on-accent) !important; }
 
+/* Home page overrides: transparent absolute nav over the hero. */
 body.home { padding-top: 0; }
 body.home main.container { max-width: none; padding: 0; }
 body.home .main-nav { position: absolute; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: none; }
 body.home .nav-logo, body.home .nav-links a { color: #fff; }
 body.home .nav-links a:hover { background: rgba(255, 255, 255, 0.14); color: #fff; }
 body.home .nav-logo i { background: #fff; color: #14204d; }
+/* Light-on-dark nav call-to-action and theme toggle on the home page. */
 body.home .nav-cta { background: #fff; color: #14204d !important; }
 body.home .nav-cta:hover { background: #e9edf8 !important; color: #14204d !important; }
 body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.3); color: #fff; }
 
 /* ---- Hero ---- */
+/* Full-screen gradient hero shell with a photo overlay. */
 .hx {
     position: relative;
     isolation: isolate;
@@ -612,16 +723,19 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     color: #fff;
     background: linear-gradient(180deg, #0f1b3d 0%, #26397a 30%, #6d7fae 54%, #e7a56e 76%, #f6cf9f 88%, #dfe5f1 100%);
 }
+/* Decorative background SVG and photo layers. */
 .hx-bg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -3; }
 .hx-photo {
     position: absolute; inset: 0; z-index: -2;
     background-image: url("../img/hero.jpg");
     background-size: cover; background-position: center bottom;
 }
+/* Fade the hero bottom into the page background. */
 .hx::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; z-index: -1;
     background: linear-gradient(180deg, transparent, var(--bg));
 }
+/* Small eyebrow chip above the wordmark. */
 .hx-chip {
     display: inline-flex; align-items: center; gap: 0.7rem;
     font-size: 0.78rem; font-weight: 600; letter-spacing: 0.32em; text-transform: uppercase;
@@ -629,6 +743,7 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     margin-bottom: 0.5rem;
 }
 .hx-chip i { font-size: 0.85rem; letter-spacing: 0; }
+/* Oversized wordmark headline with gradient text fill. */
 .hx h1 {
     margin: 0;
     font-size: clamp(5rem, 17vw, 14rem);
@@ -640,7 +755,9 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     -webkit-background-clip: text; background-clip: text;
     padding-bottom: 0.08em;
 }
+/* Hero subtitle text. */
 .hx-sub { margin: 0.4rem 0 0; font-size: clamp(1rem, 1.6vw, 1.25rem); color: rgba(255, 255, 255, 0.92); max-width: 44ch; }
+/* Large decorative plane illustration. */
 .hx-plane {
     position: absolute; z-index: 1; pointer-events: none;
     width: min(82vw, 1180px);
@@ -650,6 +767,7 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
 .hx-plane svg { display: block; width: 100%; height: auto; }
 
 /* ---- Search card ---- */
+/* Floating search card overlapping the bottom of the hero. */
 .sx {
     position: relative; z-index: 3;
     max-width: 1200px; margin: -110px auto 0;
@@ -660,35 +778,45 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     border: 1px solid var(--line);
     box-shadow: 0 30px 60px -30px rgba(10, 20, 60, 0.45);
 }
+/* Search card top row with tab label and trip pill. */
 .sx-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .sx-tab { display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.2rem 0.7rem; font-weight: 600; color: var(--ink); border-bottom: 2px solid var(--accent); }
 .sx-tab i { color: var(--accent); }
 .sx-trip { padding: 0.45rem 1rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.85rem; font-weight: 550; }
+/* Search form grid with fields, swap button and submit. */
 .sx-form { display: grid; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr) minmax(0, 0.9fr) auto; gap: 12px; align-items: stretch; }
+/* Individual search field boxes. */
 .sx-field { display: grid; gap: 2px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .sx-field span { font-size: 0.75rem; color: var(--muted); }
+/* Flatten inner controls and highlight the focused field. */
 .sx-field select, .sx-field input {
     border: none !important; box-shadow: none !important; background: transparent !important;
     padding: 0.15rem 0 !important; font-size: 1rem; font-weight: 550; border-radius: 0 !important; width: 100%;
 }
 .sx-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+/* Circular swap button with rotation on hover. */
 .sx-swap {
     align-self: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line);
     background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center;
     transition: transform 0.35s var(--ease), background-color 0.2s;
 }
 .sx-swap:hover { background: var(--surface-2); transform: rotate(180deg); }
+/* Search submit button sizing. */
 .sx-go { padding: 0 2rem; font-size: 1rem; width: auto; margin: 0; white-space: nowrap; }
 
 /* ---- Trust row ---- */
+/* Four-column trust highlights row. */
 .tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; padding: 2.25rem 0 2rem; }
+/* Trust item with circular icon. */
 .tr-item { display: flex; align-items: center; gap: 0.9rem; }
 .tr-item i { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--surface-2); color: var(--accent); }
 .tr-item strong { display: block; font-size: 0.93rem; }
 .tr-item span { font-size: 0.85rem; color: var(--muted); }
 
 /* ---- Destination cards ---- */
+/* Three-column destination and offer card grid. */
 .cards { display: grid; grid-template-columns: 1fr 1fr 1.05fr; gap: 1.25rem; }
+/* Destination card with photo background and gradient overlay. */
 .dest {
     position: relative; display: flex; flex-direction: column; justify-content: flex-end;
     min-height: 300px; padding: 1.6rem; border-radius: 24px; overflow: hidden; color: #fff;
@@ -697,12 +825,16 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     background-size: cover; background-position: center;
     transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
 }
+/* Destination card hover lift. */
 .dest:hover { transform: translateY(-4px); box-shadow: 0 28px 50px -26px rgba(10, 20, 60, 0.6); }
+/* Glass tag and text on destination cards. */
 .dest-tag { position: absolute; top: 1.2rem; left: 1.2rem; padding: 0.3rem 0.8rem; border-radius: 999px; background: rgba(255, 255, 255, 0.2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font-size: 0.78rem; font-weight: 600; }
 .dest h3 { color: #fff; font-size: 1.9rem; margin: 0; }
 .dest p { color: rgba(255, 255, 255, 0.85); margin: 0 0 1rem; }
+/* White pill link on destination cards. */
 .dest .pill { align-self: flex-start; padding: 0.55rem 1.2rem; border-radius: 999px; background: #fff; color: #14204d; font-weight: 600; font-size: 0.9rem; }
 .dest .pill:hover { background: #e9edf8; }
+/* Accent offer card with ghost plane decoration. */
 .offer {
     position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: center;
     padding: 2rem; border-radius: 24px; color: #fff;
@@ -714,19 +846,24 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
 .offer .ghost-plane { position: absolute; right: -30px; bottom: -20px; font-size: 11rem; color: rgba(255, 255, 255, 0.07); transform: rotate(-12deg); }
 
 /* ---- Airport strip ---- */
+/* Mono airport code strip. */
 .strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem 2.2rem; padding: 2.5rem 0 0.5rem; font-family: var(--mono); font-size: 0.95rem; letter-spacing: 0.12em; color: var(--muted); }
+/* Strip intro label. */
 .strip-title { width: 100%; text-align: center; font-family: var(--font); letter-spacing: 0; font-size: 0.85rem; margin-bottom: 0.4rem; }
 
+/* Constrain home page sections to the wrapper width and keep spacing. */
 .home .user-roles { padding-top: 3.5rem; }
 .home .user-roles, .home .tr, .home .cards, .home .strip { max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
 .home .user-roles { padding-bottom: 2rem; }
 
 /* ---- Login aside matches hero ---- */
+/* Login aside reuses the hero gradient with light text. */
 .auth-aside { background: radial-gradient(70% 50% at 80% 82%, rgba(247, 190, 120, 0.55), transparent 70%), linear-gradient(180deg, #0f1b3d 0%, #2a3f78 55%, #7d89b4 100%); color: #fff; }
 .auth-aside h2 { color: #fff; }
 .auth-aside p { color: rgba(255, 255, 255, 0.85); }
 
 /* ---- Responsive ---- */
+/* Medium screens: compact search form and collapse grids. */
 @media (max-width: 1000px) {
     .sx-form { grid-template-columns: 1fr 1fr; }
     .sx-swap { display: none; }
@@ -735,6 +872,7 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     .cards { grid-template-columns: 1fr; }
     .hx-plane { width: 120vw; right: -20vw; bottom: 170px; }
 }
+/* Phones: tighten hero, search card and single-column grids. */
 @media (max-width: 600px) {
     .hx { padding: 120px 16px 150px; }
     .sx { margin: -100px 12px 0; padding: 16px; }
@@ -743,6 +881,7 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     .home .user-roles, .home .tr, .home .cards, .home .strip { padding-left: 16px; padding-right: 16px; }
 }
 
+/* Animate the hero plane, headline and search card when motion is allowed. */
 @media (prefers-reduced-motion: no-preference) {
     @keyframes fly { from { opacity: 0; transform: translateX(-9%); } to { opacity: 1; transform: none; } }
     .hx-plane { animation: fly 1.6s var(--ease) 0.2s both; }
@@ -753,8 +892,10 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
 }
 
 /* ---- Password show/hide ---- */
+/* Wrapper and right padding for the password field. */
 .pw-field { position: relative; }
 .pw-field input { padding-right: 3rem !important; }
+/* Overlaid circular visibility toggle inside the field. */
 .pw-toggle {
     position: absolute; top: 50%; right: 6px; transform: translateY(-50%);
     display: flex; align-items: center; justify-content: center; flex: 0 0 36px;
@@ -764,13 +905,16 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
     cursor: pointer; transition: background-color 0.2s, color 0.2s;
 }
 .pw-toggle i { display: block; width: 1em; line-height: 1; text-align: center; font-size: 1rem; }
+/* Hover and active-state colors for the visibility toggle. */
 .pw-toggle:hover { background: var(--surface-2); color: var(--ink); }
 .pw-toggle[aria-pressed="true"] { color: var(--accent); }
 .pw-toggle:active { transform: translateY(-50%); }
 
 /* ---- Logout button in nav ---- */
+/* Logout form in the nav. */
 .nav-form { margin: 0; }
 .nav-form button.nav-cta { border: none; font-family: inherit; font-size: 0.92rem; cursor: pointer; }
+/* Compact nav on narrow screens: scrollable links and hidden logo text. */
 @media (max-width: 700px) {
     .nav-container { gap: 0.5rem; }
     .nav-links { gap: 0; overflow-x: auto; flex-wrap: nowrap; }
@@ -781,41 +925,53 @@ body.home .theme-toggle { background: rgba(255, 255, 255, 0.14); border-color: r
 
 /* Print-only presentation: keep the screen design unchanged. */
 @media print {
+  /* Hide navigation, footer and interactive-only elements. */
   .main-nav, footer, .no-print, .flash-messages, .theme-toggle-container { display: none !important; }
+  /* Flatten backgrounds, shadows and colors. */
   body, .container, .section-panel, .print-area { background: #fff !important; color: #000 !important; box-shadow: none !important; }
   .container { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
   .section-panel { border: 0 !important; padding: 0 !important; }
+  /* Compact bordered tables and plain links for paper. */
   table { width: 100% !important; border-collapse: collapse !important; font-size: 9pt !important; }
   th, td { border: 1px solid #888 !important; padding: 4px !important; color: #000 !important; }
   a { color: #000 !important; text-decoration: none !important; }
   .table-wrap { overflow: visible !important; }
 }
+/* Shorten all animations for reduced-motion users. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
 
 /* ---- Fixes: eye icon, selects, hero overlap, flash, performance ---- */
+/* Vertically center the password toggle and lock its transform. */
 .pw-toggle { top: 0; bottom: 0; margin: auto 0; transform: none !important; }
 .pw-toggle:active, .pw-toggle:focus, .pw-toggle:hover { transform: none !important; }
+/* Let selects follow the active color scheme with themed options. */
 select, select option, select optgroup { color-scheme: light dark; }
 select option { background: var(--surface); color: var(--ink); }
+/* Reduce expensive plane effects and lift hero text above the photo. */
 .hx-plane { filter: none; will-change: auto; }
 .hx-chip, .hx h1, .hx-sub { position: relative; z-index: 2; }
 .hx-sub { text-shadow: 0 1px 14px rgba(8, 14, 36, 0.55); }
 .feature, .role-card, .report-card, .booking-card { animation: none !important; animation-timeline: auto !important; }
+/* Float flash messages near the top of the home hero. */
 body.home .flash-messages { position: absolute; top: 76px; left: 16px; right: 16px; z-index: 30; margin: 0; }
+/* Resize the hero plane for tablet and phone widths. */
 @media (max-width: 1000px) { .hx-plane { width: 105vw; right: -8vw; bottom: 90px; } }
 @media (max-width: 600px) { .hx-plane { width: 125vw; right: -22vw; bottom: 60px; opacity: 0.9; } }
 
+/* Small demo mode pill label. */
 .demo-pill { margin: 0 0 0 -1.2rem; padding: 0.15rem 0.55rem; border-radius: 999px; font-size: 0.68rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); white-space: nowrap; }
 body.home .demo-pill { color: #fff; background: rgba(255, 255, 255, 0.16); }
 /* Mobile rendering: keep the same layout while reducing GPU-heavy effects. */
 @media (max-width: 768px) {
+    /* Remove backdrop blur from the nav on mobile. */
     .main-nav {
         -webkit-backdrop-filter: none !important;
         backdrop-filter: none !important;
     }
+    /* Drop the heavy SVG filter on mobile for performance. */
     body.home .hx-bg g[filter] {
         filter: none !important;
         opacity: 0.48 !important;
@@ -824,62 +980,88 @@ body.home .demo-pill { color: #fff; background: rgba(255, 255, 255, 0.16); }
 }
 
 /* ---- Toasts (bottom pop-ups) ---- */
+/* Fixed bottom-center toast container. */
 .toasts { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100; display: grid; gap: 8px; width: min(440px, calc(100vw - 32px)); pointer-events: none; }
+/* Toast card base and entrance animation. */
 .toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 12px; font-size: 0.92rem; line-height: 1.4; box-shadow: 0 10px 30px -10px rgba(14,21,32,.35); background: var(--accent); color: #fff; animation: toast-in .25s ease-out; }
 .toast span { flex: 1; }
+/* Toast color variants. */
 .toast-success { background: #14633a; }
 .toast-error, .toast-danger { background: #9b1c1c; }
 .toast-warning { background: #7d4a00; }
+/* Close button and exit transition. */
 .toast-x { background: none; border: 0; color: inherit; font-size: 1.25rem; line-height: 1; cursor: pointer; opacity: .8; padding: 0 2px; }
 .toast.out { opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s; }
+/* Slide-up entrance keyframes for toasts. */
 @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
 /* ---- Seat map ---- */
+/* Seat page wrapper and header row. */
 .seat-page { max-width: 1040px; margin: 0 auto; }
 .seat-head { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: flex-start; }
+/* Tight heading and paragraph margins in the seat header. */
 .seat-head h2 { margin: 0 0 4px; }
 .seat-head p { margin: 2px 0; }
+/* Fare summary cards row. */
 .fare-cards { display: flex; gap: 10px; }
+/* Fare card base and text styles. */
 .fare-card { text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: grid; gap: 0; min-width: 118px; color: var(--ink); font: inherit; }
 .fare-card span { font-size: .78rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .fare-card strong { font-size: 1.35rem; }
 .fare-card small { color: var(--muted); }
+/* Business and economy fare card accents. */
 .fare-card.biz { border-color: #c9a24a; box-shadow: inset 3px 0 0 #c9a24a; }
 .fare-card.eco { box-shadow: inset 3px 0 0 var(--accent); }
+/* Price line and seat legend. */
 .price-line { font-size: .85rem; }
 .seat-legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0; font-size: .85rem; color: var(--ink-2); }
 .seat-legend span { display: inline-flex; align-items: center; gap: 6px; }
+/* Two-column seat layout: plane left, summary right. */
 .seat-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+/* Plane fuselage shell, nose and tail. */
 .plane { background: var(--surface); border: 1px solid var(--line); border-radius: 120px 120px 40px 40px / 90px 90px 40px 40px; padding: 28px 18px 24px; box-shadow: var(--shadow); max-width: 560px; margin: 0 auto; width: 100%; overflow-x: auto; }
 .plane-nose { width: 60px; height: 10px; margin: 0 auto 14px; border-radius: 10px; background: var(--surface-2); }
 .plane-tail { width: 90px; height: 10px; margin: 18px auto 0; border-radius: 10px; background: var(--surface-2); }
+/* Cabin wrapper and title. */
 .cabin { margin: 0 auto; width: max-content; max-width: 100%; }
 .cabin-title { text-align: center; font-weight: 600; font-size: .9rem; margin: 6px 0 10px; }
 .cabin-title em { display: block; font-style: normal; font-weight: 400; font-size: .75rem; color: var(--muted); }
+/* Business cabin title accent. */
 .cabin.business .cabin-title { color: #8a6a1c; }
+/* Dashed divider line between cabins. */
 .cabin-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 6px; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; }
 .cabin-divider::before, .cabin-divider::after { content: ""; flex: 1; border-top: 2px dashed var(--line); }
+/* Seat row layout with exit-row markers. */
 .seat-row { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 5px 0; }
 .seat-row.exit { margin-top: 16px; position: relative; }
 .seat-row.exit::before { content: "EXIT"; position: absolute; left: -4px; top: -15px; font-size: .62rem; font-weight: 700; color: var(--bad-fg); letter-spacing: .08em; }
+/* Letter header row for seat columns. */
 .seat-row.letters .letter { width: 30px; text-align: center; font-size: .7rem; color: var(--muted); }
 .cabin.business .seat-row.letters .letter { width: 38px; }
+/* Seat group and row number labels. */
 .grp { display: flex; gap: 5px; }
 .row-no { width: 22px; text-align: center; font-size: .68rem; color: var(--muted); flex: none; }
+/* Individual seat button base and icon variant. */
 .seat { width: 30px; height: 32px; border-radius: 8px 8px 5px 5px; border: 1.5px solid var(--line); background: var(--surface-2); font: 600 .68rem/1 inherit; color: var(--ink-2); cursor: pointer; padding: 0; display: inline-block; vertical-align: middle; transition: transform .08s; }
 i.seat { width: 16px; height: 16px; cursor: default; border-radius: 4px; }
+/* Larger seats in business class. */
 .cabin.business .seat { width: 38px; height: 38px; }
+/* Free seat colors for economy and business. */
 .seat.eco.free { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
 .seat.biz.free { border-color: #c9a24a; background: #f8efd9; color: #7a5a12; }
+/* Hover, taken and selected seat states. */
 .seat.free:hover { transform: translateY(-2px); }
 .seat.taken { background: repeating-linear-gradient(135deg, var(--surface-2), var(--surface-2) 4px, var(--line) 4px, var(--line) 8px); border-color: var(--line); color: transparent; cursor: not-allowed; }
 .seat.sel { background: #14633a !important; border-color: #14633a !important; color: #fff !important; }
+/* Sticky selected-seats summary panel. */
 .seat-summary { position: sticky; top: calc(var(--nav-h, 64px) + 12px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
 .seat-summary h3 { margin: 0 0 8px; }
+/* Selected seat list and total line. */
 .sel-list { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; font-size: .88rem; }
 .total-line { display: flex; justify-content: space-between; margin: 8px 0 12px; }
 .seat-summary .btn-primary { width: 100%; }
 .seat-summary .btn-primary:disabled { opacity: .5; cursor: not-allowed; }
+/* Stack the seat layout and shrink seats on narrow screens. */
 @media (max-width: 860px) {
   .seat-layout { grid-template-columns: 1fr; }
   .seat-summary { position: static; }
@@ -892,18 +1074,26 @@ i.seat { width: 16px; height: 16px; cursor: default; border-radius: 4px; }
 .dest { --photo-local: none; }
 
 /* ============ Small helpers used by the table and form pages ============ */
+/* Let helper toolbar forms use the full panel width. */
 .section-panel .toolbar, .section-panel .inline-form { max-width: none; }
+/* Toolbar row with flexible form groups. */
 .toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1.25rem; }
 .toolbar .form-group { flex: 1 1 160px; margin: 0; }
+/* Compact inline forms and their smaller controls. */
 .inline-form { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; }
 .inline-form input:not([type="hidden"]), .inline-form select { width: auto; padding: 0.4rem 0.6rem; }
 .section-panel .toolbar button[type="submit"], .section-panel .inline-form button[type="submit"] { margin-top: 0; }
+/* Right-aligned row of table row actions. */
 .cell-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: flex-end; }
+/* Large linked cards list. */
 .link-list { display: grid; gap: 0.75rem; }
 .link-list a { display: block; padding: 1rem 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel); font-weight: 550; color: var(--ink); transition: transform 0.2s, box-shadow 0.2s; }
 .link-list a:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+/* Progress fill bar. */
 .fill-bar { height: 10px; min-width: 120px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
 .fill-bar span { display: block; height: 100%; background: var(--accent); }
+/* Narrow centered panel width. */
 .narrow-panel { max-width: 520px; margin: 2rem auto; }
+/* Spacing between stacked panels and stat grid. */
 .section-panel + .section-panel { margin-top: 1.25rem; }
 .stat-grid { margin-top: 1rem; }

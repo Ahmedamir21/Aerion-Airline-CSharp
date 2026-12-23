@@ -3,12 +3,14 @@
 -- 18 tables, same names and columns as the Database Schema Report (Phase 3).
 -- Run order: 01_AirlineDB_Create.sql, 02_AirlineDB_Data.sql, 03_AirlineDB_Queries.sql (reference only).
 
+-- Create the AirlineDB database if it does not exist, then switch to it.
 IF DB_ID('AirlineDB') IS NULL CREATE DATABASE AirlineDB;
 GO
 USE AirlineDB;
 GO
 
 -- 1
+-- User accounts: unique username, password hash, and role (passenger, staff, or admin).
 CREATE TABLE UserAccount (
     UserID       INT IDENTITY(1,1) PRIMARY KEY,
     Username     NVARCHAR(50)  NOT NULL UNIQUE,
@@ -24,6 +26,7 @@ CREATE TABLE Person (
     Contact  NVARCHAR(200) NULL,
     UserID   INT NOT NULL UNIQUE REFERENCES UserAccount(UserID)
 );
+-- A passport can belong to only one person; staff without a passport stay allowed.
 CREATE UNIQUE INDEX UX_Person_Passport ON Person(Passport) WHERE Passport IS NOT NULL;
 
 -- 3  Sub-entity (staff or admin)
@@ -38,6 +41,7 @@ CREATE TABLE Passenger (
 );
 
 -- 5
+-- One loyalty account per passenger, holding the current non-negative miles balance.
 CREATE TABLE LoyaltyAccount (
     LoyaltyID    INT IDENTITY(1,1) PRIMARY KEY,
     PassengerID  INT NOT NULL UNIQUE REFERENCES Passenger(PersonID),
@@ -55,6 +59,7 @@ CREATE TABLE LoyaltyMiles (
 );
 
 -- 7
+-- Airports: unique code, full name, and city.
 CREATE TABLE Airport (
     AirportID INT IDENTITY(1,1) PRIMARY KEY,
     Code      NVARCHAR(5)   NOT NULL UNIQUE,
@@ -63,17 +68,21 @@ CREATE TABLE Airport (
 );
 
 -- 8
+-- Routes: a departure and arrival airport pair with distance and base fare.
 CREATE TABLE Route (
     RouteID      INT IDENTITY(1,1) PRIMARY KEY,
     DepAirportID INT NOT NULL REFERENCES Airport(AirportID),
     ArrAirportID INT NOT NULL REFERENCES Airport(AirportID),
     Distance     INT NOT NULL CHECK (Distance > 0),
     BaseFare     DECIMAL(10,2) NOT NULL CHECK (BaseFare > 0),
+-- Each ordered departure-arrival airport pair can appear only once.
     CONSTRAINT UQ_Route UNIQUE (DepAirportID, ArrAirportID),
+-- Departure and arrival airports must be different.
     CONSTRAINT CK_Route_Diff CHECK (DepAirportID <> ArrAirportID)
 );
 
 -- 9
+-- Aircraft fleet: model name and seat capacity between 20 and 500.
 CREATE TABLE Aircraft (
     AircraftID INT IDENTITY(1,1) PRIMARY KEY,
     Model      NVARCHAR(50) NOT NULL,
@@ -81,6 +90,7 @@ CREATE TABLE Aircraft (
 );
 
 -- 10
+-- Flights: a scheduled flight on a route with an aircraft, times, and status.
 CREATE TABLE Flight (
     FlightID          INT IDENTITY(1,1) PRIMARY KEY,
     FlightNumber      NVARCHAR(10) NOT NULL,
@@ -89,10 +99,12 @@ CREATE TABLE Flight (
     Status            NVARCHAR(20) NOT NULL DEFAULT 'on time' CHECK (Status IN ('on time','delayed','cancelled')),
     RouteID           INT NOT NULL REFERENCES Route(RouteID),
     AircraftID        INT NOT NULL REFERENCES Aircraft(AircraftID),
+-- A flight must arrive after it departs.
     CONSTRAINT CK_Flight_Times CHECK (ArrivalDateTime > DepartureDateTime)
 );
 
 -- 11
+-- Fare classes: class name and miles earned per 100 km.
 CREATE TABLE FareClass (
     FareClassID INT IDENTITY(1,1) PRIMARY KEY,
     ClassName   NVARCHAR(20) NOT NULL UNIQUE,
@@ -108,6 +120,7 @@ CREATE TABLE Seat (
 );
 
 -- 13
+-- Bookings: a passenger's booking with its date and confirmed or cancelled status.
 CREATE TABLE Booking (
     BookingID   INT IDENTITY(1,1) PRIMARY KEY,
     BookingDate DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
@@ -138,6 +151,7 @@ CREATE TABLE Payment (
 );
 
 -- 16
+-- Baggage: each bag tied to a ticket with tag number, status, weight, and location.
 CREATE TABLE Baggage (
     BagID           INT IDENTITY(1,1) PRIMARY KEY,
     TagNumber       NVARCHAR(20) NOT NULL UNIQUE,
@@ -149,6 +163,7 @@ CREATE TABLE Baggage (
 );
 
 -- 17
+-- Crew members: name and role (pilot, co-pilot, or cabin crew).
 CREATE TABLE CrewMember (
     CrewID INT IDENTITY(1,1) PRIMARY KEY,
     Name   NVARCHAR(100) NOT NULL,

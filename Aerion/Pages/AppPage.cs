@@ -5,6 +5,7 @@ public abstract class AppPage : PageModel
 {
     protected readonly Db Db;
 
+    // Stores the database helper for the page.
     protected AppPage(Db db)
     {
         Db = db;
@@ -24,8 +25,10 @@ public abstract class AppPage : PageModel
     // Passenger pages need a passenger profile. Passengers always have one, employees add it once.
     protected virtual bool RequiresPassengerProfile => false;
 
+    // Checks whether the signed-in role is listed for this page.
     private bool HasAllowedRole(string role)
     {
+        // Compare the current role against every allowed role.
         for (int i = 0; i < AllowedRoles.Length; i++)
         {
             if (AllowedRoles[i] == role) return true;
@@ -33,10 +36,13 @@ public abstract class AppPage : PageModel
         return false;
     }
 
+    // Runs before every handler: guards the page by role and passenger profile.
     public override void OnPageHandlerExecuting(PageHandlerExecutingContext context)
     {
+        // Redirect visitors who are not allowed to open this page.
         if (AllowedRoles.Length > 0 && (Role == null || !HasAllowedRole(Role)))
         {
+            // Send guests to the login page with a safe return path.
             if (Role == null)
             {
                 string next = Request.Path + Request.QueryString;
@@ -44,6 +50,7 @@ public abstract class AppPage : PageModel
                 route.Add("next", next);
                 context.Result = RedirectToPage("/Login", route);
             }
+            // Send signed-in users with the wrong role back to their home page.
             else
             {
                 TempData["err"] = "You do not have access to that page.";
@@ -51,6 +58,7 @@ public abstract class AppPage : PageModel
             }
             return;
         }
+        // Send signed-in users without a passenger profile to the profile page.
         if (RequiresPassengerProfile && PassengerId == null)
         {
             context.Result = RedirectToPage("/PassengerProfile");
@@ -59,9 +67,12 @@ public abstract class AppPage : PageModel
         base.OnPageHandlerExecuting(context);
     }
 
+    // Shows a success message on the next page.
     protected void Ok(string message) => TempData["ok"] = message;
+    // Shows an error message on the next page.
     protected void Err(string message) => TempData["err"] = message;
 
+    // Formats money with two decimals for display.
     public static string Money(decimal v) => v.ToString("N2");
 
     // CSS class for a flight status badge, e.g. "on time" -> "status-on_time".
