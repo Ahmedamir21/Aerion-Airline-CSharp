@@ -65,12 +65,16 @@
         <h3>Tokyo</h3><p>Japan</p>
         <span class="pill">Search flights</span>
     </a>
-    @* Loyalty miles offer with a sign-in call to action. *@
+    @* Loyalty miles offer; the sign-in call to action is only for guests. *@
     <div class="offer">
         <i class="fas fa-plane ghost-plane" aria-hidden="true"></i>
         <h3>Earn miles on every trip</h3>
         <p>Every 40 miles you collect gives you 10% off your next booking. Business seats earn double.</p>
-        <a class="pill" asp-page="/Login">Sign in</a>
+        @* Shows the sign-in link only when nobody is signed in. *@
+        @if (Model.Role == null)
+        {
+            <a class="pill" asp-page="/Login">Sign in</a>
+        }
     </div>
 </section>
 
